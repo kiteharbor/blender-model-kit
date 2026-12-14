@@ -1,0 +1,81 @@
+{
+  "_about": "The market's material catalogue: every colour and painted look its models use, under an ID. A model script names IDs only, never an RGB value. A colour inside params is another ID.",
+  "stone_block": {
+    "rgb": [0.62, 0.6, 0.56],
+    "spread": 0.1,
+    "paint": "stone",
+    "params": { "contrast": 0.16, "cells": 5 }
+  },
+  "stone_cap": { "rgb": [0.7, 0.68, 0.63], "spread": 0.07, "paint": "stone", "params": { "contrast": 0.12 } },
+  "stone_flag": {
+    "rgb": [0.5, 0.51, 0.53],
+    "spread": 0.08,
+    "paint": "stone",
+    "params": {
+      "contrast": 0.18,
+      "bake": { "moss": "moss", "moss_thin": "moss_thin", "moss_h": 0.2, "moss_amount": -0.2 }
+    }
+  },
+  "mortar": { "rgb": [0.42, 0.4, 0.37], "spread": 0.04 },
+  "water": {
+    "rgb": [0.07, 0.13, 0.16],
+    "spread": 0.0,
+    "params": { "bake": { "ao": 0.2, "wear": 0.0, "grime": 0.0, "damp": 0.0, "sky": 0.0, "tone": 0.0 } }
+  },
+  "moss": { "rgb": [0.33, 0.42, 0.2], "spread": 0.0 },
+  "moss_thin": { "rgb": [0.47, 0.5, 0.33], "spread": 0.0 },
+  "wood_post": {
+    "rgb": [0.42, 0.31, 0.22],
+    "spread": 0.12,
+    "paint": "wood",
+    "params": { "contrast": 0.8, "splits": 0.5 }
+  },
+  "wood_beam": { "rgb": [0.36, 0.26, 0.18], "spread": 0.1, "paint": "wood", "params": { "contrast": 0.7 } },
+  "wood_plank": {
+    "rgb": [0.55, 0.43, 0.31],
+    "spread": 0.12,
+    "paint": "wood",
+    "params": { "contrast": 1.2, "knots": 5 }
+  },
+  "wood_grey": {
+    "rgb": [0.52, 0.49, 0.44],
+    "spread": 0.1,
+    "paint": "wood",
+    "params": { "contrast": 0.9, "splits": 0.4 }
+  },
+  "shingle_red": {
+    "rgb": [0.55, 0.2, 0.15],
+    "spread": 0.1,
+    "paint": "slate",
+    "params": { "lichen": "lichen", "lichen_amount": 0.18 }
+  },
+  "lichen": { "rgb": [0.6, 0.64, 0.46], "spread": 0.0 },
+  "cloth_red": { "rgb": [0.68, 0.2, 0.17], "spread": 0.06, "paint": "cloth", "params": { "weave": 140 } },
+  "cloth_cream": { "rgb": [0.9, 0.85, 0.72], "spread": 0.05, "paint": "cloth", "params": { "weave": 140 } },
+  "wood_barrel": { "rgb": [0.64, 0.36, 0.19], "spread": 0.08, "paint": "wood", "params": { "contrast": 0.5 } },
+  "wood_barrel_lid": { "rgb": [0.56, 0.36, 0.22], "spread": 0.08, "paint": "wood", "params": { "contrast": 0.4 } },
+  "wood_crate": { "rgb": [0.56, 0.37, 0.22], "spread": 0.08, "paint": "wood", "params": { "contrast": 0.5 } },
+  "wood_crate_edge": { "rgb": [0.44, 0.28, 0.17], "spread": 0.06, "paint": "wood", "params": { "contrast": 0.4 } },
+  "sacking": { "rgb": [0.72, 0.6, 0.42], "spread": 0.12, "paint": "cloth", "params": { "weave": 90 }, "smooth": true },
+  "rope": {
+    "rgb": [0.8, 0.66, 0.42],
+    "spread": 0.1,
+    "paint": "rope",
+    "params": { "dark": "rope_dark", "ku": 0.0, "kv": 90.0 },
+    "smooth": true
+  },
+  "rope_dark": { "rgb": [0.58, 0.46, 0.29], "spread": 0.1, "smooth": true },
+  "iron": { "rgb": [0.16, 0.15, 0.15], "spread": 0.03, "paint": "metal", "params": { "amount": 0.12 } },
+  "iron_pot": {
+    "rgb": [0.15, 0.15, 0.16],
+    "spread": 0.04,
+    "paint": "metal",
+    "params": { "amount": 0.1 },
+    "smooth": true
+  },
+  "tin": { "rgb": [0.66, 0.68, 0.72], "spread": 0.06, "paint": "metal", "params": { "amount": 0.08 } },
+  "brass": { "rgb": [0.6, 0.45, 0.2], "spread": 0.1, "paint": "metal", "params": { "amount": 0.15 } },
+  "glass_warm": { "rgb": [0.98, 0.84, 0.5], "spread": 0.03, "glow": true },
+  "apple": { "rgb": [0.72, 0.16, 0.12], "spread": 0.12, "smooth": true },
+  "pear": { "rgb": [0.72, 0.68, 0.25], "spread": 0.1, "smooth": true }
+}

@@ -1,0 +1,1274 @@
+/*
+ * The model catalogue's own parts, on top of Workbench UI (vendor/workbench-ui/workbench.css).
+ * Colours, sizes and fonts come from the kit's tokens; the few of the catalogue's own are below.
+ */
+
+.mc-app {
+  --wb-left-w: 320px;
+  --wb-right-w: 380px;
+  --mc-row-h: 3.4rem;
+  --mc-picked: light-dark(#c2410c, #fb923c);
+}
+
+/* ---- head ---- */
+
+.mc-mark svg rect {
+  fill: var(--wb-accent-solid);
+}
+.mc-mark svg path {
+  stroke: var(--wb-on-accent);
+}
+
+.mc-tabs {
+  margin-left: 0.9rem;
+  gap: 0.1rem 0.9rem;
+}
+
+.mc-tabs > a {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.mc-tabs > a::after {
+  bottom: -0.35rem;
+}
+
+.mc-who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mc-author {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--wb-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.mc-author select {
+  width: 6.5rem;
+}
+
+.mc-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.mc-person__dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--wb-accent-solid);
+  color: var(--wb-on-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mc-details-toggle {
+  position: relative;
+}
+
+.mc-toggle-count {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.35rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  font-size: 0.66rem;
+  line-height: 1.1rem;
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .mc-person__name {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .mc-who,
+  .wb-head--bar .wb-head__title {
+    display: none;
+  }
+  .mc-tabs {
+    margin-left: 0.5rem;
+  }
+  /* Only the knob is left, so the switch takes its own width. */
+  .mc-app .wb-head .wb-theme .wb-theme__label {
+    display: none !important;
+  }
+  .mc-app .wb-head .wb-theme {
+    width: 34px;
+  }
+  .mc-app .wb-head .wb-theme .wb-theme__knob {
+    left: 2px;
+  }
+  .mc-app .wb-head__actions {
+    gap: 0.35rem;
+  }
+}
+
+/* ---- the list ---- */
+
+.mc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.6rem 0.5rem;
+  overflow: hidden;
+}
+
+.mc-list-head {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 0.15rem;
+}
+
+.mc-search {
+  width: 100%;
+}
+
+.mc-tally {
+  gap: 0.3rem;
+}
+
+/* The count takes the state's colour, the word stays the text's; a picked chip is solid. */
+.mc-chip {
+  height: 28px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--wb-border);
+  color: var(--wb-text);
+}
+.mc-chip[data-status="ok"] .wb-chip__count {
+  color: var(--wb-ok);
+}
+.mc-chip[data-status="warn"] .wb-chip__count {
+  color: var(--wb-warn);
+}
+.mc-chip[data-status="planned"] .wb-chip__count {
+  color: var(--wb-planned);
+}
+.mc-chip[data-status="none"] .wb-chip__count {
+  color: var(--wb-muted);
+}
+.mc-chip[aria-pressed="true"] {
+  border-color: transparent;
+}
+.mc-chip[aria-pressed="true"] .wb-chip__count {
+  color: inherit;
+}
+.mc-chip:disabled {
+  color: var(--wb-muted);
+  cursor: default;
+}
+.mc-chip:disabled .wb-chip__count {
+  color: inherit;
+}
+
+/* "List" beside the list's icon where the list folds away (a phone, a narrow window). */
+.mc-toggle-label {
+  display: none;
+}
+
+.mc-material-pick select {
+  width: 100%;
+}
+
+.mc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -0.2rem;
+  padding: 0 0.2rem 0.5rem;
+  overflow: auto;
+  outline-offset: -2px;
+  scrollbar-gutter: stable;
+}
+
+.mc-group + .mc-group {
+  margin-top: 0.5rem;
+}
+
+.mc-group__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.35rem 0.5rem 0.25rem;
+  background: var(--wb-panel);
+  color: var(--wb-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mc-group__title span {
+  margin-left: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row: the picture, the name and its triangles, then the state in words. The left edge carries
+   the state's colour, so a row reads without the dot the old page had. */
+.mc-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.6rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  min-height: var(--mc-row-h);
+  margin: 1px 0;
+  padding: 0.4rem 0.55rem 0.4rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.12s var(--wb-ease),
+    border-color 0.12s var(--wb-ease);
+}
+
+.mc-row::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  left: 0.2rem;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--mc-state);
+}
+
+.mc-row[data-status="ok"] {
+  --mc-state: var(--wb-ok);
+}
+.mc-row[data-status="warn"] {
+  --mc-state: var(--wb-warn);
+}
+.mc-row[data-status="planned"] {
+  --mc-state: var(--wb-planned);
+}
+.mc-row[data-status="none"] {
+  --mc-state: var(--wb-none);
+}
+
+.mc-row:hover {
+  background: var(--wb-panel-2);
+}
+
+.mc-row[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--wb-accent) 55%, var(--wb-border));
+  background: color-mix(in srgb, var(--wb-accent) 12%, var(--wb-panel));
+}
+
+.mc-list:focus-visible .mc-row[aria-selected="true"] {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 1px;
+}
+
+.mc-thumb {
+  grid-row: 1 / 3;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 8px;
+  background: var(--wb-panel-2) center / contain no-repeat;
+}
+
+.mc-thumb:not(.has-picture)::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+  background: currentColor;
+  color: var(--wb-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 4l7 4v8l-7 4-7-4V8z M5 8l7 4 7-4M12 12v8'/%3E%3C/svg%3E")
+    center / 55% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 4l7 4v8l-7 4-7-4V8z M5 8l7 4 7-4M12 12v8'/%3E%3C/svg%3E")
+    center / 55% no-repeat;
+}
+
+.mc-row__name {
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-row__tris {
+  color: var(--wb-muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.mc-row__meta {
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: 0.76rem;
+}
+
+.mc-row__meta .wb-count {
+  margin-left: auto;
+}
+
+.mc-word {
+  font-weight: 600;
+}
+.mc-word[data-status="ok"] {
+  color: var(--wb-ok);
+}
+.mc-word[data-status="warn"] {
+  color: var(--wb-warn);
+}
+.mc-word[data-status="planned"] {
+  color: var(--wb-planned);
+}
+.mc-word[data-status="none"] {
+  color: var(--wb-muted);
+}
+
+.mc-used {
+  color: var(--wb-muted);
+}
+
+.mc-gate {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mc-gate .wb-icon {
+  width: 14px;
+  height: 14px;
+}
+.mc-gate[data-mark="ok"] {
+  color: var(--wb-ok);
+}
+.mc-gate[data-mark="warn"] {
+  color: var(--wb-warn);
+}
+
+.mc-list-empty {
+  padding: 2rem 1rem;
+}
+
+/* ---- the stage ---- */
+
+.mc-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.4rem;
+  overflow: hidden;
+}
+
+.mc-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.mc-stage-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mc-stage-title h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mc-view {
+  width: auto;
+}
+
+#turn .mc-icon-play,
+#turn[aria-pressed="false"] .mc-icon-pause {
+  display: none;
+}
+#turn[aria-pressed="false"] .mc-icon-play {
+  display: block;
+}
+
+.mc-figure {
+  white-space: nowrap;
+}
+
+.mc-pair {
+  container: pair / size;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.mc-pair[data-view="old"],
+.mc-pair[data-view="new"],
+.mc-pair[data-view="prop"] {
+  grid-template-columns: 1fr;
+}
+
+.mc-pair[data-view="old"] #new-viewer,
+.mc-pair[data-view="new"] #old-viewer,
+.mc-pair[data-view="prop"] #old-viewer {
+  display: none;
+}
+
+.mc-app[data-tab="props"] .mc-view,
+.mc-app[data-tab="props"] .mc-material-pick {
+  display: none;
+}
+
+.mc-viewer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--wb-radius-lg);
+  background: var(--wb-panel);
+}
+
+.mc-viewer canvas {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mc-viewer canvas:active {
+  cursor: grabbing;
+}
+
+.mc-viewer__head {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wb-panel) 82%, transparent);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.mc-viewer__sub {
+  overflow: hidden;
+  color: var(--wb-muted);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Marks: numbered spots on the model, placed by app.js at every frame. */
+.mc-marks {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.mc-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #d97706;
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+/* A spot for the note being written: dashed, in the accent colour. */
+.mc-spot[data-pending] {
+  border-style: dashed;
+  background: var(--wb-accent-solid);
+  color: var(--wb-on-accent);
+}
+.mc-spot[data-active] {
+  outline: 3px solid color-mix(in srgb, #d97706 45%, transparent);
+  outline-offset: 2px;
+}
+.mc-spot[data-behind] {
+  opacity: 0.4;
+}
+.mc-spot:focus-visible {
+  outline: 3px solid var(--wb-accent);
+  outline-offset: 2px;
+}
+.mc-pending .mc-spot {
+  position: static;
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  margin-right: 0.35rem;
+  font-size: 0.72rem;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* The cut: a slider on the right of each view; down cuts the model lower. */
+.mc-cut {
+  position: absolute;
+  z-index: 2;
+  top: 2.6rem;
+  right: 0.35rem;
+  bottom: 4.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wb-panel) 78%, transparent);
+  color: var(--wb-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.mc-cut__range {
+  flex: 1 1 auto;
+  width: 22px;
+  min-height: 0;
+  margin: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--wb-accent-solid);
+  cursor: pointer;
+}
+
+.mc-app[data-cut="on"] .mc-cut:not(.mc-cut--front),
+.mc-app[data-front="on"] .mc-cut--front {
+  color: var(--wb-text);
+}
+
+/* The side cut: a slider along the bottom of each view; right cuts deeper from the near side. */
+.mc-cut.mc-cut--front {
+  top: auto;
+  left: 0.5rem;
+  right: 2.75rem;
+  bottom: 2.6rem;
+  flex-direction: row;
+  padding: 0.2rem 0.6rem;
+}
+
+.mc-front__range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--wb-accent-solid);
+  cursor: pointer;
+}
+.mc-app[data-tab="props"] .mc-viewer[data-side="old"] .mc-cut {
+  display: none;
+}
+
+.mc-viewer__foot {
+  min-height: 2rem;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid var(--wb-border);
+  color: var(--wb-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-viewer__foot:empty {
+  display: none;
+}
+
+.mc-viewer__foot b {
+  color: var(--wb-text);
+}
+
+.mc-viewer__overlay {
+  position: absolute;
+  inset: 0 0 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  color: var(--wb-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.mc-viewer__overlay strong {
+  color: var(--wb-text);
+}
+.mc-viewer__overlay p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 0.86rem;
+  text-wrap: pretty;
+}
+.mc-viewer__overlay code {
+  word-break: break-all;
+}
+.mc-viewer__overlay.is-busy {
+  flex-direction: row;
+  gap: 0.6rem;
+}
+
+.mc-hint {
+  margin: 0;
+  color: var(--wb-muted);
+  font-size: 0.78rem;
+}
+
+/* A tall, narrow stage (a phone held upright) puts the old model over the new one. */
+@container pair (aspect-ratio < 1.15) {
+  .mc-viewer__foot {
+    padding: 0.3rem 0.6rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .mc-stage {
+    padding: 0.35rem;
+  }
+  .mc-figure {
+    display: none;
+  }
+  .mc-hint {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 899px) {
+  .mc-pair {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .mc-pair:is([data-view="old"], [data-view="new"], [data-view="prop"]) {
+    grid-template-rows: 1fr;
+  }
+}
+
+/* ---- the details panel ---- */
+
+.mc-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.mc-sec {
+  margin: 0;
+  padding: 0.2rem 0.1rem 0.75rem;
+  border-bottom: 1px solid var(--wb-rule);
+}
+
+.mc-sec:last-child {
+  border-bottom: 0;
+}
+
+.mc-right details.mc-sec {
+  padding: 0;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--wb-radius);
+}
+
+.mc-sec__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.mc-sec__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.mc-subhead {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+/* The status: four choices in a grid, each with its colour, one tap to change. Final is the
+   approval. */
+.mc-status-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.mc-status-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--wb-radius);
+  background: var(--wb-bg);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.12s var(--wb-ease),
+    background-color 0.12s var(--wb-ease);
+}
+
+.mc-status-opt::before {
+  content: "";
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--mc-state);
+  border-radius: 999px;
+}
+
+.mc-status-opt[data-status="ok"] {
+  --mc-state: var(--wb-ok);
+  --mc-wash: var(--wb-ok-bg);
+}
+.mc-status-opt[data-status="warn"] {
+  --mc-state: var(--wb-warn);
+  --mc-wash: var(--wb-warn-bg);
+}
+.mc-status-opt[data-status="planned"] {
+  --mc-state: var(--wb-planned);
+  --mc-wash: color-mix(in srgb, var(--wb-planned) 10%, transparent);
+}
+.mc-status-opt[data-status="none"] {
+  --mc-state: var(--wb-none);
+  --mc-wash: color-mix(in srgb, var(--wb-none) 10%, transparent);
+}
+
+.mc-status-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mc-status-opt:hover {
+  border-color: var(--mc-state);
+}
+
+.mc-status-opt:has(input:checked) {
+  border-color: var(--mc-state);
+  background: var(--mc-wash);
+  box-shadow: inset 4px 0 0 var(--mc-state);
+}
+
+.mc-status-opt:has(input:checked)::before {
+  background: var(--mc-state);
+}
+
+.mc-status-opt:has(input:focus-visible) {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 2px;
+}
+
+.mc-why {
+  margin: 0.5rem 0 0;
+  color: var(--wb-muted);
+  font-size: 0.82rem;
+  text-wrap: pretty;
+}
+
+.mc-why b {
+  color: var(--wb-text);
+}
+
+/* Notes */
+.mc-compose textarea {
+  display: block;
+  width: 100%;
+  min-height: 4.6rem;
+  resize: vertical;
+}
+
+.mc-compose__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.mc-hint-line {
+  color: var(--wb-muted);
+  font-size: 0.78rem;
+}
+
+.mc-pin b {
+  color: var(--mc-picked);
+}
+
+.mc-pending {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+/* A button that reads as a link: Clear, Copy link. */
+.mc-text-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wb-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* The note's number; with marks it is the marks' colour and shows them on the model. */
+.mc-note-no {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--wb-border);
+  border-radius: 999px;
+  color: var(--wb-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.05em;
+}
+
+button.mc-note-no {
+  border-color: transparent;
+  background: #d97706;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.mc-note-no:hover {
+  background: #b45309;
+}
+
+.mc-note.is-focus {
+  margin: 0 -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--wb-radius);
+  background: color-mix(in srgb, #d97706 12%, transparent);
+}
+
+.mc-notes {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mc-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--wb-rule);
+}
+
+.mc-note__done {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  cursor: pointer;
+}
+
+.mc-note__done input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mc-note__text {
+  margin: 0.15rem 0 0.2rem;
+  font-size: 0.9rem;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.mc-note.is-done .mc-note__text {
+  color: var(--wb-muted);
+  text-decoration: line-through;
+}
+
+.mc-note__meta {
+  margin: 0;
+  color: var(--wb-muted);
+  font-size: 0.76rem;
+}
+
+.mc-note__edit {
+  width: 100%;
+  margin: 0.15rem 0 0.4rem;
+  resize: vertical;
+}
+
+.mc-note__actions {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.mc-note__actions .wb-btn--icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+}
+
+.mc-danger:hover {
+  color: var(--wb-fail);
+  background: var(--wb-fail-bg);
+}
+
+.mc-part-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 0 0.35rem 0.1rem 0;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--mc-picked) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mc-picked) 12%, transparent);
+  color: var(--wb-text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  vertical-align: 1px;
+  cursor: pointer;
+}
+
+.mc-part-chip:hover {
+  border-color: var(--mc-picked);
+}
+
+.mc-done {
+  margin-top: 0.6rem;
+}
+.mc-done .mc-notes {
+  margin: 0;
+}
+.mc-done .mc-note:first-child {
+  border-top: 0;
+}
+
+.mc-muted {
+  color: var(--wb-muted);
+}
+.mc-small {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+}
+.mc-bad {
+  color: var(--wb-fail);
+}
+.mc-up {
+  color: var(--wb-fail);
+}
+.mc-down {
+  color: var(--wb-ok);
+}
+
+p.mc-muted {
+  margin: 0.6rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+}
+
+/* Numbers, the gate and facts */
+.mc-numbers {
+  width: 100%;
+  font-size: 0.84rem;
+}
+.mc-numbers th[scope="row"] {
+  color: var(--wb-muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.mc-problems {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+  color: var(--wb-muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+/* The gate in plain words: one line a finding, its weight first. */
+.mc-why {
+  margin: 0 0 0.5rem;
+  font-size: 0.86rem;
+}
+
+.mc-findings {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+}
+
+.mc-finding {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.mc-finding__level {
+  min-width: 3.2rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--wb-muted);
+  background: color-mix(in srgb, var(--wb-muted) 14%, transparent);
+}
+
+.mc-finding__level[data-status="warn"] {
+  color: var(--wb-warn);
+  background: color-mix(in srgb, var(--wb-warn) 16%, transparent);
+}
+.mc-finding__level[data-status="ok"] {
+  color: var(--wb-ok);
+  background: color-mix(in srgb, var(--wb-ok) 14%, transparent);
+}
+.mc-finding[data-level="hidden"] .mc-finding__text {
+  color: var(--wb-muted);
+}
+.mc-finding__show[aria-pressed="true"] {
+  text-decoration: underline;
+}
+
+.mc-gate-raw,
+.mc-gate-more {
+  margin: 0 0 0.4rem;
+  font-size: 0.84rem;
+}
+.mc-gate-more .mc-findings {
+  margin: 0;
+}
+
+/* The spot of a gate finding on the model. */
+.mc-spot[data-gate] {
+  background: #be123c;
+}
+
+.mc-facts {
+  font-size: 0.84rem;
+}
+.mc-facts dd {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-model-chip {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0.35rem 0.1rem 0;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 45%, var(--wb-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wb-accent) 10%, transparent);
+  color: var(--wb-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mc-model-chip:hover {
+  border-color: var(--wb-accent);
+}
+
+.mc-open-notes {
+  display: none;
+  gap: 0.4rem;
+}
+
+@media (max-width: 899px) {
+  .mc-open-notes {
+    display: inline-flex;
+  }
+  .mc-toggle-label {
+    display: inline;
+  }
+  .mc-app .wb-head [data-wb-panel-toggle="left"] {
+    width: auto;
+    gap: 0.35rem;
+    padding: 0 0.6rem;
+  }
+}
+.mc-paths dd {
+  overflow-wrap: anywhere;
+}
+.mc-paths code {
+  font-size: 0.76rem;
+}
+
+#gate-sec .wb-btn {
+  margin-top: 0.6rem;
+}
+
+/* Pick lists: parts and materials */
+.mc-pick-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mc-pick-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--wb-text);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mc-pick-list button:hover {
+  background: var(--wb-panel-2);
+}
+
+.mc-pick-list button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--wb-accent) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--wb-accent);
+}
+
+[data-part][aria-pressed="true"] {
+  box-shadow: inset 3px 0 0 var(--mc-picked) !important;
+  background: color-mix(in srgb, var(--mc-picked) 12%, transparent) !important;
+}
+
+.mc-pick-list small {
+  display: block;
+  color: var(--wb-muted);
+  font-size: 0.74rem;
+}
+
+.mc-part-card {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--mc-picked) 45%, var(--wb-border));
+  border-radius: var(--wb-radius);
+  background: color-mix(in srgb, var(--mc-picked) 8%, transparent);
+}
+
+.mc-part-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mc-part-card__head .wb-close {
+  margin-left: auto;
+}
+.mc-part-card .mc-small {
+  margin: 0.15rem 0 0;
+}
+
+.mc-used-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0;
+}
+
+.mc-start-failure {
+  margin: 2rem auto;
+  max-width: 40rem;
+}
+
+/* Phones: controls a finger can hit, and text that does not zoom the page. */
+@media (pointer: coarse) {
+  .mc-app .wb-input,
+  .mc-app textarea {
+    font-size: 16px;
+  }
+  .mc-row {
+    min-height: 3.8rem;
+  }
+  .mc-note__actions .wb-btn--icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .mc-note__done {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Market models",
+  "root": "../..",
+  "notesDir": "examples/market/notes",
+  "checkDir": "examples/market/check",
+  "checkCommand": ["blender", "-b", "--factory-startup", "--python", "blender/check_model.py", "--", "{glb}", "--json"],
+  "props": [
+    { "id": "barrel", "name": "Barrel", "fn": "barrel", "status": "final" },
+    { "id": "crate", "name": "Crate", "fn": "crate", "status": "final" },
+    { "id": "sack", "name": "Sack", "fn": "sack", "status": "not final" },
+    { "id": "rope_coil", "name": "Coil of rope", "fn": "rope_coil", "status": "final" },
+    { "id": "hand_lantern", "name": "Hand lantern", "fn": "hand_lantern", "status": "final" },
+    { "id": "mug", "name": "Mug", "fn": "mug", "status": "final" },
+    { "id": "pot", "name": "Pot", "fn": "pot", "status": "final" }
+  ],
+  "models": [
+    {
+      "id": "well",
+      "name": "Village well",
+      "group": "market",
+      "status": "not final",
+      "new": "examples/market/models/well.glb",
+      "old": "examples/market/models/well_atlas.glb",
+      "script": "examples/market/well.py"
+    },
+    {
+      "id": "stall",
+      "name": "Market stall",
+      "group": "market",
+      "status": "in work",
+      "new": "examples/market/models/stall.glb",
+      "old": "examples/market/models/stall_atlas.glb",
+      "script": "examples/market/stall.py"
+    }
+  ]
+}

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Model catalogue</title>
+    <script>
+      (function () {
+        var t;
+        try {
+          t = localStorage.getItem("wb.theme");
+        } catch (e) {}
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/vendor/workbench-ui/workbench.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="wb-app mc-app" data-tab="models">
+      <header class="wb-head wb-head--bar">
+        <div class="wb-head__brand">
+          <a class="wb-head__mark mc-mark" href="#" id="home" aria-label="The first model, every filter cleared">
+            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+              <rect width="32" height="32" rx="7" fill="var(--wb-accent-solid)" />
+              <path
+                d="M16 6l9 5v10l-9 5-9-5V11z M7 11l9 5 9-5M16 16v10"
+                fill="none"
+                stroke="#fff"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <h1 class="wb-head__title" id="title">Model catalogue</h1>
+          <nav class="wb-title-tabs mc-tabs" aria-label="View">
+            <a href="#tab=models" data-tab="models" aria-current="page"
+              >Models<sup class="wb-title-tabs__count" id="tab-count-models" data-status="warn" hidden></sup
+            ></a>
+            <a href="#tab=props" data-tab="props"
+              >Props<sup class="wb-title-tabs__count" id="tab-count-props" data-status="warn" hidden></sup
+            ></a>
+          </nav>
+        </div>
+        <div class="wb-head__actions">
+          <div class="mc-who" id="who" hidden></div>
+          <span class="wb-btn-row mc-panel-toggles" role="group" aria-label="Panels">
+            <button
+              type="button"
+              class="wb-btn wb-btn--icon"
+              data-wb-panel-toggle="left"
+              aria-pressed="true"
+              aria-label="List of models"
+              title="List of models (Ctrl+B)"
+            >
+              <svg
+                class="wb-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                aria-hidden="true"
+              >
+                <rect x="3.5" y="5" width="17" height="14" rx="2.2" />
+                <rect class="wb-icon-fill" x="3.5" y="5" width="6" height="14" rx="1.2" />
+                <path d="M9.5 5v14" /></svg
+              ><span class="mc-toggle-label">List</span>
+            </button>
+            <button
+              type="button"
+              class="wb-btn wb-btn--icon mc-details-toggle"
+              data-wb-panel-toggle="right"
+              aria-pressed="true"
+              aria-label="Status and notes"
+              title="Status and notes (Ctrl+Alt+B)"
+            >
+              <svg
+                class="wb-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                aria-hidden="true"
+              >
+                <rect x="3.5" y="5" width="17" height="14" rx="2.2" />
+                <rect class="wb-icon-fill" x="14.5" y="5" width="6" height="14" rx="1.2" />
+                <path d="M14.5 5v14" /></svg
+              ><span class="wb-count mc-toggle-count" id="notes-toggle-count" data-mark="warn" hidden></span>
+            </button>
+          </span>
+          <button
+            type="button"
+            class="wb-theme"
+            data-wb-theme-toggle
+            role="switch"
+            aria-checked="false"
+            aria-label="Dark theme"
+          >
+            <span class="wb-theme__label wb-theme__label--light">Light</span>
+            <span class="wb-theme__label wb-theme__label--dark">Dark</span>
+            <span class="wb-theme__knob">
+              <span class="wb-theme__sun"
+                ><svg
+                  class="wb-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4.2" />
+                  <path
+                    d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+                  /></svg
+              ></span>
+              <span class="wb-theme__moon"
+                ><svg
+                  class="wb-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z" /></svg
+              ></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <div class="wb-app__main">
+        <aside class="wb-island wb-app__left mc-left" aria-label="List">
+          <div class="mc-list-head">
+            <form class="wb-search mc-search" role="search" id="search-form">
+              <input
+                type="search"
+                id="q"
+                placeholder="Find a model"
+                aria-label="Find a model by name, id or group"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span class="wb-search__info" id="search-info" aria-live="polite" hidden>
+                <span><b id="shown">0</b> of <span id="total">0</span></span> <a href="#" id="clear">Clear</a>
+              </span>
+            </form>
+            <nav class="wb-chips mc-tally" id="tally" aria-label="Show by status"></nav>
+            <div class="mc-material-pick" id="material-pick">
+              <label class="wb-visually-hidden" for="material">Material</label>
+              <select class="wb-input wb-select" id="material">
+                <button type="button" class="wb-select__button"><selectedcontent></selectedcontent></button>
+                <option value="">Any material</option>
+              </select>
+            </div>
+          </div>
+          <div class="mc-list" id="list" role="listbox" aria-label="Models" tabindex="0"></div>
+        </aside>
+
+        <main class="wb-app__stage mc-stage" aria-label="Old and new in 3D">
+          <div class="mc-stage-bar">
+            <div class="mc-stage-title">
+              <button
+                type="button"
+                class="wb-btn wb-btn--icon mc-step"
+                id="prev"
+                aria-label="Previous model"
+                title="Previous model (Up arrow in the list)"
+              >
+                <svg
+                  class="wb-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14.5 6l-6 6 6 6" />
+                </svg>
+              </button>
+              <h2 id="model-name">Loading</h2>
+              <span class="wb-pill" id="model-pill" data-status="none" hidden></span>
+              <button
+                type="button"
+                class="wb-btn wb-btn--icon mc-step"
+                id="next"
+                aria-label="Next model"
+                title="Next model (Down arrow in the list)"
+              >
+                <svg
+                  class="wb-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9.5 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <div class="mc-stage-tools">
+              <div class="wb-segmented mc-view" id="view" style="--count: 3" role="radiogroup" aria-label="Show">
+                <label class="wb-segment"
+                  ><input type="radio" name="view" value="both" checked /><span>Both</span></label
+                >
+                <label class="wb-segment"><input type="radio" name="view" value="old" /><span>Old</span></label>
+                <label class="wb-segment"><input type="radio" name="view" value="new" /><span>New</span></label>
+              </div>
+              <button
+                type="button"
+                class="wb-btn wb-btn--icon"
+                id="turn"
+                aria-pressed="true"
+                aria-label="Turn the models"
+                title="Turn the models (Space)"
+              >
+                <svg
+                  class="wb-icon mc-icon-pause"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 6v12M15 6v12" /></svg
+                ><svg
+                  class="wb-icon mc-icon-play"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.5v13l10.5-6.5z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="wb-btn wb-btn--icon"
+                id="reset"
+                aria-label="Reset the view"
+                title="Reset the view (R)"
+              >
+                <svg
+                  class="wb-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+                  <path d="M4 4.5v4h4" />
+                </svg>
+              </button>
+              <button type="button" class="wb-btn mc-open-notes" id="open-notes" title="Status and notes">
+                <span>Notes</span><span class="wb-count" id="open-notes-count" data-mark="warn" hidden></span>
+              </button>
+              <label class="wb-check mc-figure" title="A 1.8 m person beside the model, for scale"
+                ><input type="checkbox" id="human" checked /> 1.8 m figure</label
+              >
+            </div>
+          </div>
+
+          <div class="mc-pair" id="pair" data-view="both">
+            <figure class="mc-viewer" id="old-viewer" data-side="old">
+              <figcaption class="mc-viewer__head">
+                <b>Old</b><span class="mc-viewer__sub" id="old-sub"></span>
+              </figcaption>
+              <canvas aria-label="The old model in 3D"></canvas>
+              <label class="mc-cut" title="Cut the model at a height to look inside (C)"
+                ><span>Cut</span
+                ><input
+                  type="range"
+                  class="mc-cut__range"
+                  min="0.05"
+                  max="1"
+                  step="0.01"
+                  value="1"
+                  aria-label="Cut height of the old model"
+              /></label>
+              <label class="mc-cut mc-cut--front" title="Cut away the side facing you to look inside (V)"
+                ><span>Side</span
+                ><input
+                  type="range"
+                  class="mc-front__range"
+                  min="0"
+                  max="0.95"
+                  step="0.01"
+                  value="0"
+                  aria-label="Side cut of the old model"
+              /></label>
+              <div class="mc-viewer__overlay" id="old-overlay" hidden></div>
+              <div class="mc-viewer__foot" id="old-foot"></div>
+            </figure>
+            <figure class="mc-viewer" id="new-viewer" data-side="new">
+              <figcaption class="mc-viewer__head">
+                <b id="new-label">New</b><span class="mc-viewer__sub" id="new-sub"></span>
+              </figcaption>
+              <canvas aria-label="The new model in 3D"></canvas>
+              <label class="mc-cut" title="Cut the model at a height to look inside (C)"
+                ><span>Cut</span
+                ><input
+                  type="range"
+                  class="mc-cut__range"
+                  min="0.05"
+                  max="1"
+                  step="0.01"
+                  value="1"
+                  aria-label="Cut height of the new model"
+              /></label>
+              <label class="mc-cut mc-cut--front" title="Cut away the side facing you to look inside (V)"
+                ><span>Side</span
+                ><input
+                  type="range"
+                  class="mc-front__range"
+                  min="0"
+                  max="0.95"
+                  step="0.01"
+                  value="0"
+                  aria-label="Side cut of the new model"
+              /></label>
+              <div class="mc-viewer__overlay" id="new-overlay" hidden></div>
+              <div class="mc-viewer__foot" id="new-foot"></div>
+            </figure>
+          </div>
+          <p class="mc-hint" id="hint">
+            Drag to turn both, pinch or wheel to zoom. Tap the model to mark a spot for a note; slide Cut down or Side
+            across to look inside.
+          </p>
+        </main>
+
+        <aside class="wb-island wb-app__right mc-right" aria-label="Status and notes" id="details"></aside>
+      </div>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

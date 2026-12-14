@@ -1,0 +1,7 @@
+# Only the linter's settings: the kit is a folder of Blender scripts, not a package to install.
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]

@@ -1,0 +1,41 @@
+{
+ "file": "stall.glb",
+ "triangles": 4911,
+ "parts": 4,
+ "islands": 128,
+ "materials": [
+  "Glow_glass_warm",
+  "Palette"
+ ],
+ "size": [
+  3.233,
+  1.276,
+  2.313
+ ],
+ "nodes": [
+  {
+   "name": "Awning",
+   "triangles": 346,
+   "lowest": 1.656
+  },
+  {
+   "name": "Counter",
+   "triangles": 1029,
+   "lowest": 0.0
+  },
+  {
+   "name": "Frame",
+   "triangles": 96,
+   "lowest": 0.0
+  },
+  {
+   "name": "Props",
+   "triangles": 3440,
+   "lowest": 0.0
+  }
+ ],
+ "floating": [],
+ "degenerate": 0,
+ "problems": [],
+ "ok": true
+}

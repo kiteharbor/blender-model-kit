@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue:
+    name: Catalogue tests and format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Tests
+        run: npm test
+
+      - name: No long dashes
+        run: |
+          if grep -rIn --exclude-dir=.git --exclude-dir=node_modules -P "\x{2014}|\x{2013}" .; then
+            echo "Use a comma, a colon, brackets or two sentences instead of a long dash."
+            exit 1
+          fi
+
+  blender:
+    name: Blender tests and the example
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # The bpy module is Blender without a window; it still loads a few X and GL libraries.
+      - name: Install
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install bpy==5.2.5 ruff==0.16.9
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests
+        run: python -m unittest discover -s tests
+
+      - name: Build the example and gate it
+        run: python examples/market/build.py --bpy

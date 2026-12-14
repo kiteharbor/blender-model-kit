@@ -1,0 +1,36 @@
+{
+ "file": "well.glb",
+ "triangles": 3342,
+ "parts": 3,
+ "islands": 136,
+ "materials": [
+  "Glow_glass_warm",
+  "Palette"
+ ],
+ "size": [
+  2.258,
+  2.197,
+  2.34
+ ],
+ "nodes": [
+  {
+   "name": "Props",
+   "triangles": 1430,
+   "lowest": 0.81
+  },
+  {
+   "name": "Stone",
+   "triangles": 1112,
+   "lowest": 0.0
+  },
+  {
+   "name": "Timber",
+   "triangles": 800,
+   "lowest": 0.46
+  }
+ ],
+ "floating": [],
+ "degenerate": 0,
+ "problems": [],
+ "ok": true
+}

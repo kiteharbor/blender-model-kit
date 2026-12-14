@@ -1,0 +1,19 @@
+{
+  "name": "model-kit",
+  "private": true,
+  "description": "Build a game's 3D models in code with Blender, paint their textures texel by texel, gate them and review them on a catalogue page.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"catalogue/test/*.test.mjs\"",
+    "catalogue": "node catalogue/server.mjs --config examples/market/models.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

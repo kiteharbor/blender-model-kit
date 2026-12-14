@@ -1,0 +1,3697 @@
+/* Workbench UI 0.1.0 (f5ca76743072), copied by scripts/update-workbench-ui.mjs: change the kit, not this copy. */
+/* Workbench UI. Built from src/ by scripts/build.mjs: edit src/, not this file. */
+/*
+ * Workbench UI: every stylesheet, in order. Link dist/workbench.css (built from this file) in a page,
+ * or import this file in a bundler. Tokens first, then the base, then the components.
+ */
+/* ---- tokens.css ---- */
+/*
+ * Workbench UI tokens.
+ *
+ * Every colour has a light and a dark value, side by side in light-dark(). The theme is
+ * `data-theme="light|dark"` on <html>, set before the first paint (see js/theme.js); without it the
+ * page follows the system. Components use these tokens only: no raw colours, sizes or fonts.
+ *
+ * To brand a tool, override the accent (and the font if you have one) on :root after this file.
+ * Keep --wb-accent-solid at 4.5:1 or more under white text, also when a hover brightens it.
+ */
+
+:root {
+	color-scheme: light dark;
+
+	/* Surfaces, from the page up: page, panel (cards, tiles, dialogs), raised (controls, hovers). */
+	--wb-bg: light-dark(#f5f6f8, #0e1117);
+	--wb-backdrop: light-dark(#e1e4e9, #0e1117);
+	--wb-panel: light-dark(#ffffff, #161b25);
+	--wb-panel-2: light-dark(#eceff4, #1c2230);
+	--wb-table-head: light-dark(#eceff4, #262e3e);
+	/* A field is one step off what it sits on: the panel colour on the page, the page colour on a
+	   panel. On the same ground a field disappears. `.wb-panel` and friends set it again. */
+	--wb-control-bg: var(--wb-panel);
+	--wb-border: light-dark(#d2d7e0, #2b3242);
+	--wb-rule: color-mix(in srgb, var(--wb-border) 60%, transparent);
+
+	/* Text. --wb-on-status sits on a filled status colour; white sits on --wb-accent-solid. */
+	--wb-text: light-dark(#1a1f2b, #e7eaf0);
+	--wb-muted: light-dark(#5b6577, #98a2b6);
+	--wb-on-status: light-dark(#ffffff, #0e1117);
+	--wb-on-accent: #ffffff;
+
+	/* Accent. --wb-accent is for links, focus rings and marks; as text, its light value keeps 4.5:1 on
+	   the raised panel and on a warn or fail wash too. A filled control takes the deeper
+	   --wb-accent-solid: white on it is 6.7:1 at rest and 5.7:1 under a hover's brightness(1.12),
+	   where #2563eb fell to 4.4:1. Accent text on an accent tint is drawn towards the text colour. */
+	--wb-accent: light-dark(#2158e0, #4f8cff);
+	--wb-accent-solid: #1d4ed8;
+	--wb-accent-text: color-mix(in srgb, var(--wb-accent) 70%, var(--wb-text));
+	--wb-focus-halo: light-dark(rgba(37, 99, 235, .18), rgba(79, 140, 255, .22));
+
+	/* Status. Each colour works as text and as a fill (with --wb-on-status on it). The light values
+	   are darker so they read as text on white. */
+	--wb-ok: light-dark(#157a3a, #22c55e);
+	--wb-warn: light-dark(#8a5a00, #ffc53d);
+	--wb-fail: light-dark(#b3261e, #ff6b6b);
+	--wb-none: light-dark(#5f6878, #8b94a7);
+	--wb-planned: light-dark(#6750d4, #8b7cf6);
+	--wb-ok-bg: light-dark(rgba(21, 128, 61, .07), rgba(34, 197, 94, .09));
+	--wb-warn-bg: light-dark(rgba(138, 90, 0, .08), rgba(255, 197, 61, .08));
+	--wb-fail-bg: light-dark(rgba(179, 38, 30, .06), rgba(255, 107, 107, .1));
+	--wb-warn-border: light-dark(rgba(138, 90, 0, .35), rgba(255, 197, 61, .5));
+	/* A value that is good or complete, and the string colour in code. */
+	--wb-success-text: light-dark(#197a48, #7ee2a8);
+
+	/* Tints name a kind of action, so two buttons that do different things never look alike. The
+	   accent commits; a tint says what a button is for. Keep one tint per kind across a tool:
+	   purple reference ("How it works"), violet news ("What changed"), teal share, green add,
+	   orange calendar and dates, pink report, amber a costly action (refresh, rerun). */
+	--wb-tint-purple: light-dark(#7c3aed, #a06bff);
+	--wb-tint-violet: light-dark(#6d28d9, #8b5cf6);
+	--wb-tint-teal: light-dark(#0d9488, #14b8a6);
+	--wb-tint-green: light-dark(#15803d, #4ade80);
+	--wb-tint-orange: light-dark(#c2410c, #fb923c);
+	--wb-tint-pink: light-dark(#db2777, #f472b6);
+	--wb-tint-amber: light-dark(#8a5a00, #ffc53d);
+	--wb-tint-blue: var(--wb-accent);
+
+	/* Hues for groups (batches, regions, teams): calm, apart from the status colours. */
+	--wb-group-0: light-dark(#3f6fa8, #7aa2d8);
+	--wb-group-1: light-dark(#4d8a62, #8fbf9f);
+	--wb-group-2: light-dark(#96702a, #c9a86b);
+	--wb-group-3: light-dark(#85558a, #b58fb5);
+	--wb-group-4: light-dark(#2f7f87, #6fb3b8);
+	--wb-group-5: light-dark(#a05656, #c98f8f);
+	--wb-group-6: light-dark(#6a7033, #9aa06f);
+	--wb-group-7: light-dark(#5a5da0, #8d8fc0);
+
+	/* Code, in the colours of an editor: keys take the accent, strings the success green. */
+	--wb-code-key: light-dark(#1d4ed8, #4f8cff);
+	--wb-code-string: var(--wb-success-text);
+	--wb-code-number: var(--wb-warn);
+	--wb-code-keyword: light-dark(#7c3aed, #c4a5ff);
+	--wb-code-operator: light-dark(#b83d0b, #fb923c);
+	--wb-code-function: light-dark(#0f766e, #2dd4bf);
+
+	/* Type. One base size; everything else is a step of it in rem. */
+	--wb-font: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+	--wb-font-mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
+	--wb-font-size: 14px;
+	--wb-line-height: 1.55;
+
+	/* One height for every button, field, select and segmented control. */
+	--wb-control-h: 32px;
+
+	/* Radii by role: pill labels, fields, controls, cards and menus, tiles and panels, dialogs. */
+	--wb-radius-xs: 4px;
+	--wb-radius-sm: 6px;
+	--wb-radius: 8px;
+	--wb-radius-md: 10px;
+	--wb-radius-lg: 12px;
+	--wb-radius-xl: 14px;
+	--wb-radius-pill: 999px;
+
+	/* Elevation: only floating things cast a shadow; cards and tiles at rest do not. */
+	--wb-shadow-color: light-dark(rgba(0, 0, 0, .14), rgba(0, 0, 0, .35));
+	--wb-shadow: 0 10px 28px var(--wb-shadow-color);
+	--wb-dialog-shadow-color: light-dark(rgba(0, 0, 0, .22), rgba(0, 0, 0, .5));
+	--wb-dialog-shadow: 0 24px 64px var(--wb-dialog-shadow-color);
+	--wb-scrim: rgba(6, 8, 14, .55);
+
+	/* Motion: short, easing out. Nothing moves under prefers-reduced-motion (see base.css). */
+	--wb-fast: .12s;
+	--wb-mid: .2s;
+	--wb-slow: .25s;
+	--wb-ease: ease;
+	--wb-ease-out: cubic-bezier(.2, .7, .2, 1);
+
+	/* Layout. --wb-head-h is the sticky head's height, kept in step by js/navigation.js. */
+	--wb-page-max: 1600px;
+	--wb-read-max: 840px;
+	--wb-nav-w: 13.5rem;
+	--wb-head-h: 56px;
+
+	/* Drawn shapes, used as masks so they take the colour they are painted with. */
+	--wb-chevron-down: url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2012%208%22%20fill=%22none%22%3E%3Cpath%20d=%22M1%201.5L6%206.5L11%201.5%22%20stroke=%22black%22%20stroke-width=%221.7%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E');
+	--wb-chevron-right: url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%208%2012%22%20fill=%22none%22%3E%3Cpath%20d=%22M1.5%201L6.5%206L1.5%2011%22%20stroke=%22black%22%20stroke-width=%221.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E');
+	--wb-search-icon: url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%3E%3Ccircle%20cx=%2211%22%20cy=%2211%22%20r=%226.5%22%20stroke=%22black%22%20stroke-width=%222%22/%3E%3Cpath%20d=%22M16%2016l4.5%204.5%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E');
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+/* ---- base.css ---- */
+/* Base: the page, text, links, code, the focus ring, and a few utilities. */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--wb-bg);
+	color: var(--wb-text);
+	font: var(--wb-font-size) / var(--wb-line-height) var(--wb-font);
+}
+
+h1,
+h2,
+h3,
+h4 {
+	margin: 0;
+	font-weight: 600;
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--wb-accent);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+code,
+kbd,
+samp,
+pre {
+	font-family: var(--wb-font-mono);
+	font-size: .92em;
+}
+
+:not(pre) > code {
+	padding: .1em .35em;
+	border-radius: 3px;
+	background: var(--wb-panel-2);
+}
+
+/* One ring for every control, link and focusable section, drawn for the keyboard only. */
+:focus-visible {
+	outline: 2px solid var(--wb-accent);
+	outline-offset: 2px;
+}
+
+/* A section that takes focus from a link (tabindex="-1") shows no ring: the reader did not tab to it. */
+[tabindex="-1"]:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* The `hidden` attribute wins over any display a component sets. */
+[hidden] {
+	display: none !important;
+}
+
+.wb-icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+}
+
+.wb-muted {
+	color: var(--wb-muted);
+}
+
+.wb-num {
+	font-variant-numeric: tabular-nums;
+}
+
+.wb-mono {
+	font-family: var(--wb-font-mono);
+}
+
+.wb-nowrap {
+	white-space: nowrap;
+}
+
+/* Out of sight, but still read by screen readers: a heading a narrow bar has no room for. */
+.wb-visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ---- components/layout.css ---- */
+/*
+ * Page shells: the page column, the head, the side panel, and the four layouts.
+ *
+ *   .wb-page                  the column every page sits in (max 1600px, centred)
+ *   .wb-head                  the head of a tool's home page: mark, title, subtitle under it, actions
+ *   .wb-head--sub             the head of a page under it: one line, sticks to the top from 901px
+ *   .wb-head--bar             a 48px band on the backdrop colour, for full-screen apps; always sticks
+ *   .wb-sidenav               the sections of a page, in a panel on the left
+ *   .wb-with-nav              an explaining page: the side panel against a reading column, centred
+ *   .wb-workbench             a detail page: the side panel and a grid of tiles
+ *   .wb-app                   a full-screen app: left panel, stage, right panel, bottom panel
+ *
+ * A head that sticks paints its band out to the window's edges and draws a line under it once the
+ * page has scrolled. Both are a border image: a shadow under a clip-path would clip what the head
+ * opens, and a wider box would scroll sideways. What sticks or is scrolled to under the head starts
+ * below it, by --wb-stuck.
+ */
+
+.wb-page {
+	max-width: var(--wb-page-max);
+	margin: 0 auto;
+	padding: 0 1.25rem 3rem;
+}
+
+/* Everything that sticks or is scrolled to starts below a sticky head; 0 where there is none. */
+:root {
+	--wb-stuck: 0px;
+}
+
+/* ---- Head ---- */
+
+@property --wb-head-line {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: transparent;
+}
+
+@keyframes wb-head-line {
+	to {
+		--wb-head-line: var(--wb-border);
+	}
+}
+
+.wb-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.5rem 0 1.25rem;
+}
+
+.wb-head__brand {
+	display: flex;
+	align-items: center;
+	gap: .8rem;
+	min-width: 0;
+}
+
+/* The mark is the way home. 40px on a page head, 28px in a bar. */
+.wb-head__mark {
+	display: inline-flex;
+	flex: none;
+	border-radius: 9px;
+}
+
+.wb-head__mark:hover {
+	opacity: .82;
+}
+
+.wb-head__mark:focus-visible {
+	outline-offset: 3px;
+}
+
+.wb-head__mark > img,
+.wb-head__mark > svg {
+	display: block;
+	width: 40px;
+	height: 40px;
+}
+
+.wb-head__titles {
+	min-width: 0;
+}
+
+.wb-head__title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .15rem .6rem;
+	margin: 0 0 .25rem;
+	font-size: 1.3rem;
+	font-weight: 600;
+}
+
+.wb-head__sub {
+	margin: 0;
+	color: var(--wb-muted);
+}
+
+.wb-head__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem;
+}
+
+/* A page under the home page: the title with what it is about beside it, on one line, and the band
+   from the window's top, so the head is the same where it rests and where it sticks. */
+.wb-head--sub {
+	align-items: center;
+	padding: .5rem 0;
+	margin-bottom: 1rem;
+}
+
+.wb-head--sub .wb-head__titles {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: .75rem;
+}
+
+.wb-head--sub .wb-head__title {
+	margin: 0;
+}
+
+@media (min-width: 901px) {
+	:root:has(.wb-head--sub) {
+		--wb-stuck: var(--wb-head-h);
+	}
+
+	.wb-head--sub {
+		position: sticky;
+		top: 0;
+		z-index: 30;
+		flex-wrap: nowrap;
+		border-image: linear-gradient(to top, var(--wb-head-line) 1px, var(--wb-bg) 1px) fill 0 / 0 / 0 100vmax 1px;
+		animation: wb-head-line linear both;
+		animation-timeline: scroll();
+		animation-range: 0 2rem;
+	}
+}
+
+/* A 48px bar on the backdrop colour: the head of a full-screen app and of the pages beside it. */
+:root:has(.wb-head--bar) {
+	--wb-stuck: 48px;
+	--wb-head-h: 48px;
+}
+
+.wb-head--bar {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: .75rem;
+	height: 48px;
+	margin-bottom: 1.5rem;
+	padding: 0;
+	border-image: linear-gradient(to top, var(--wb-head-line) 1px, var(--wb-backdrop) 1px) fill 0 / 0 / 0 100vmax 1px;
+	animation: wb-head-line linear both;
+	animation-timeline: scroll();
+	animation-range: 0 2rem;
+}
+
+.wb-head--bar .wb-head__brand {
+	gap: .6rem;
+}
+
+.wb-head--bar .wb-head__mark > img,
+.wb-head--bar .wb-head__mark > svg {
+	width: 28px;
+	height: 28px;
+}
+
+.wb-head--bar .wb-head__title {
+	margin: 0;
+	font-size: .95rem;
+	white-space: nowrap;
+}
+
+.wb-head--bar .wb-head__sub {
+	display: none;
+}
+
+.wb-head--bar .wb-head__actions {
+	flex-wrap: nowrap;
+	gap: .6rem;
+}
+
+@media (max-width: 900px) {
+	/* The actions wrap under the title instead of running off a phone. */
+	.wb-head:not(.wb-head--bar) .wb-head__actions {
+		flex: 1 1 100%;
+	}
+}
+
+@media (max-width: 480px) {
+	/* Out of sight, but still the page's heading to a screen reader. */
+	.wb-head--bar .wb-head__title {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
+/* ---- Side panel ---- */
+
+.wb-sidenav {
+	position: sticky;
+	top: calc(var(--wb-stuck) + 1rem);
+	max-height: calc(100vh - var(--wb-stuck) - 2rem);
+	overflow: auto;
+	padding: .75rem .55rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-lg);
+	background: var(--wb-panel);
+}
+
+.wb-sidenav__group + .wb-sidenav__group {
+	margin-top: .55rem;
+	padding-top: .55rem;
+	border-top: 1px solid var(--wb-border);
+}
+
+.wb-sidenav__title {
+	margin: 0 0 .2rem .5rem;
+	color: var(--wb-muted);
+	font-size: .68rem;
+	font-weight: 700;
+	letter-spacing: .07em;
+	text-transform: uppercase;
+}
+
+.wb-sidenav ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wb-sidenav a {
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+	padding: .3rem .5rem;
+	border-radius: 7px;
+	color: var(--wb-text);
+	font-size: .84rem;
+	text-decoration: none;
+	transition: background .15s var(--wb-ease), color .15s var(--wb-ease);
+}
+
+.wb-sidenav a:hover {
+	background: color-mix(in srgb, var(--wb-accent) 10%, transparent);
+	color: var(--wb-accent);
+	text-decoration: none;
+}
+
+.wb-sidenav a:focus-visible {
+	outline-offset: -2px;
+}
+
+/* What a section found sits at the end of its line: a mark or a count. A link out gets the arrow. */
+.wb-sidenav a > .wb-mark,
+.wb-sidenav a > .wb-count,
+.wb-sidenav a > .wb-icon {
+	margin-left: auto;
+}
+
+.wb-sidenav a > .wb-icon {
+	width: 13px;
+	height: 13px;
+	opacity: .55;
+}
+
+.wb-sidenav a:hover > .wb-icon {
+	opacity: 1;
+}
+
+/* ---- Explaining page: the side panel against the reading column, centred together ---- */
+
+.wb-with-nav {
+	display: grid;
+	grid-template-columns: var(--wb-nav-w) minmax(0, var(--wb-read-max));
+	justify-content: center;
+	align-items: start;
+	gap: 1.5rem;
+}
+
+.wb-with-nav--wide {
+	grid-template-columns: var(--wb-nav-w) minmax(0, 1180px);
+}
+
+.wb-read {
+	min-width: 0;
+}
+
+.wb-read > section[id],
+.wb-read > [id] {
+	scroll-margin-top: calc(var(--wb-stuck) + 1rem);
+}
+
+/* The first heading starts level with the panel. */
+.wb-read > :first-child,
+.wb-read > :first-child > h2:first-child {
+	margin-top: 0;
+}
+
+.wb-read h2 {
+	margin: 2.2rem 0 .5rem;
+	font-size: 1.05rem;
+}
+
+.wb-read h3 {
+	margin: 1.3rem 0 .45rem;
+	font-size: .92rem;
+}
+
+.wb-lead {
+	margin: 0 0 .9rem;
+	color: var(--wb-muted);
+	font-size: .86rem;
+	line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+	.wb-with-nav,
+	.wb-with-nav--wide {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wb-with-nav > .wb-sidenav {
+		position: static;
+		max-height: none;
+	}
+
+	.wb-with-nav > .wb-sidenav ul {
+		display: flex;
+		flex-wrap: wrap;
+	}
+}
+
+/* ---- Workbench: the side panel and a grid of tiles ---- */
+
+.wb-workbench {
+	display: grid;
+	grid-template-columns: var(--wb-nav-w) minmax(0, 1fr);
+	align-items: start;
+	gap: 1.1rem;
+	transition: grid-template-columns var(--wb-slow) var(--wb-ease), gap var(--wb-slow) var(--wb-ease);
+}
+
+:root[data-left="off"] .wb-workbench {
+	grid-template-columns: 0 minmax(0, 1fr);
+	gap: 0;
+}
+
+:root[data-left="off"] .wb-workbench > .wb-sidenav {
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wb-workbench__main {
+	min-width: 0;
+	container: wb-workbench / inline-size;
+}
+
+/* Rows of tiles are equal in height, like a table; never masonry. A wide tile spans two columns
+   where there are two or more. */
+.wb-tiles {
+	--wide: auto;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-auto-flow: row dense;
+	gap: 1rem;
+}
+
+@container wb-workbench (min-width: 65rem) {
+	.wb-tiles {
+		--wide: span 2;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+:root[data-columns="1"] .wb-tiles {
+	--wide: auto;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-columns="2"] .wb-tiles {
+	--wide: span 2;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-columns="3"] .wb-tiles {
+	--wide: span 2;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wb-tile {
+	min-width: 0;
+	padding: .95rem 1.1rem 1.05rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-lg);
+	background: var(--wb-panel);
+	scroll-margin-top: calc(var(--wb-stuck) + 1rem);
+	transition: border-color var(--wb-mid) var(--wb-ease);
+}
+
+.wb-tile:hover {
+	border-color: color-mix(in srgb, var(--wb-accent) 35%, var(--wb-border));
+}
+
+.wb-tile[data-span="wide"] {
+	grid-column: var(--wide);
+}
+
+.wb-tile[data-span="full"] {
+	grid-column: 1 / -1;
+}
+
+.wb-tile__head {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .6rem;
+	margin-bottom: .6rem;
+}
+
+.wb-tile__head h2,
+.wb-tile__head h3 {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.wb-tile__head > :last-child:not(:first-child):not(.wb-info) {
+	margin-left: auto;
+}
+
+/* A data tile ends with where its numbers come from. */
+.wb-tile__source {
+	margin-top: .75rem;
+	color: var(--wb-muted);
+	font-size: .8rem;
+}
+
+.wb-tile__source a {
+	margin-left: .3rem;
+}
+
+@media (max-width: 900px) {
+	.wb-workbench,
+	:root[data-left="off"] .wb-workbench {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+	}
+
+	.wb-workbench > .wb-sidenav {
+		position: static;
+		max-height: none;
+	}
+
+	:root[data-left="off"] .wb-workbench > .wb-sidenav {
+		display: none;
+	}
+
+	.wb-tiles,
+	:root[data-columns] .wb-tiles {
+		--wide: auto;
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 1300px) {
+	:root[data-columns="3"] .wb-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* A plain panel: a box on the page for a group of settings, a form, a summary. */
+.wb-panel {
+	padding: 1rem 1.2rem 1.1rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-lg);
+	background: var(--wb-panel);
+}
+
+.wb-panel > h2:first-child,
+.wb-panel > h3:first-child {
+	margin: 0 0 .6rem;
+	font-size: 1.05rem;
+}
+
+/* ---- Toolbars ---- */
+
+/* The row under a board's head: a switch, the search, chips, and the status on the right. */
+.wb-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.wb-toolbar > .wb-search {
+	flex: 0 1 280px;
+}
+
+.wb-toolbar__end {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+	margin-left: auto;
+}
+
+.wb-stamp {
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .8rem;
+	white-space: nowrap;
+}
+
+/* ---- Full-screen app: panels around a stage ---- */
+
+.wb-app {
+	--wb-left-w: 380px;
+	--wb-right-w: 340px;
+	--wb-bottom-h: 0px;
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	overflow: hidden;
+	background: var(--wb-backdrop);
+}
+
+.wb-app > .wb-head--bar {
+	flex: none;
+	margin: 0;
+	padding: 0 .75rem;
+}
+
+.wb-app__main {
+	--wb-l: var(--wb-left-w);
+	--wb-r: var(--wb-right-w);
+	position: relative;
+	display: grid;
+	flex: 1 1 auto;
+	grid-template-columns: var(--wb-l) minmax(0, 1fr) var(--wb-r);
+	grid-template-rows: minmax(0, 1fr) auto;
+	min-height: 0;
+	padding: .25rem;
+	overflow: clip;
+	transition: grid-template-columns .15s var(--wb-ease);
+}
+
+:root[data-left="off"] .wb-app__main { --wb-l: 0px; }
+:root[data-right="off"] .wb-app__main { --wb-r: 0px; }
+
+/* An island: a panel of the app, rounded, on the backdrop. */
+.wb-island {
+	min-width: 0;
+	min-height: 0;
+	margin: .25rem;
+	border-radius: var(--wb-radius-lg);
+	background: var(--wb-panel);
+}
+
+.wb-app__left {
+	grid-column: 1;
+	grid-row: 1 / -1;
+	overflow: auto;
+	padding: .75rem;
+}
+
+.wb-app__stage {
+	position: relative;
+	grid-column: 2;
+	grid-row: 1;
+	overflow: auto;
+}
+
+.wb-app__right {
+	grid-column: 3;
+	grid-row: 1 / -1;
+	overflow: auto;
+	padding: .75rem;
+}
+
+.wb-app__bottom {
+	grid-column: 2;
+	grid-row: 2;
+}
+
+:root[data-left="off"] .wb-app__left,
+:root[data-right="off"] .wb-app__right {
+	visibility: hidden;
+	margin: 0;
+	padding: 0;
+}
+
+.wb-app :is(.wb-app__left, .wb-app__right) {
+	--wb-control-bg: var(--wb-bg);
+}
+
+@media (max-width: 899px) {
+	.wb-app__main {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wb-app__stage,
+	.wb-app__bottom {
+		grid-column: 1;
+	}
+
+	/* On a phone a panel opens over the stage for a moment instead of beside it. */
+	.wb-app__left,
+	.wb-app__right {
+		position: absolute;
+		z-index: 30;
+		top: 0;
+		bottom: 0;
+		width: min(var(--wb-left-w), 92vw);
+		box-shadow: 0 0 24px rgba(0, 0, 0, .3);
+	}
+
+	.wb-app__left { left: 0; }
+	.wb-app__right { right: 0; width: min(var(--wb-right-w), 92vw); }
+
+	:root[data-left="off"] .wb-app__left,
+	:root[data-right="off"] .wb-app__right {
+		display: none;
+	}
+}
+
+/* ---- components/button.css ---- */
+/*
+ * Buttons. One height (--wb-control-h, 32px) for every button and button-like link.
+ *
+ *   .wb-btn                 neutral: panel ground, border; for most actions and links in a header
+ *   .wb-btn--primary        filled accent: the one action a view is for, and Back
+ *   .wb-btn[data-tint=...]  tinted: names the kind of action (purple, violet, teal, green, orange,
+ *                           pink, amber, blue); see tokens.css for which tint means what
+ *   .wb-btn--ghost          no ground: inside panels and toolbars
+ *   .wb-btn--danger         quiet red text; .wb-btn--danger-solid for the confirm of a destructive act
+ *   .wb-btn--icon           32px square, an icon and an aria-label; aria-pressed shows a toggled state
+ *   .wb-btn--back           filled, with the arrow: <a class="wb-btn wb-btn--primary wb-btn--back">
+ *   .wb-btn--inline         26px, for actions inside a line of text or a table row
+ *   .wb-btn--link           a link's look, for a small reset ("Clear") beside what it resets
+ *   .wb-btn--solid / --outline  a pair in a domain colour: set --wb-btn-color (and --wb-btn-text)
+ *
+ * Put the label in a <span>: the label is then centred by its capitals, not by its line box, which
+ * sits it up to 1.6px low in some fonts.
+ */
+
+.wb-btn {
+	--wb-tint: var(--wb-border);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .4rem;
+	flex: 0 0 auto;
+	height: var(--wb-control-h);
+	padding: 0 .95rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius);
+	background: var(--wb-panel);
+	color: var(--wb-text);
+	font: inherit;
+	font-size: .82rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	line-height: 1;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	transition: border-color var(--wb-fast) var(--wb-ease), background var(--wb-fast) var(--wb-ease), color var(--wb-fast) var(--wb-ease), transform .06s ease;
+}
+
+.wb-btn:hover {
+	border-color: var(--wb-muted);
+	text-decoration: none;
+}
+
+.wb-btn:active {
+	transform: translateY(1px);
+}
+
+.wb-btn .wb-icon {
+	width: 15px;
+	height: 15px;
+}
+
+.wb-btn:disabled,
+.wb-btn[aria-disabled="true"] {
+	opacity: .5;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.wb-btn:disabled:hover,
+.wb-btn[aria-disabled="true"]:hover {
+	border-color: var(--wb-border);
+}
+
+.wb-btn[aria-busy="true"] {
+	cursor: progress;
+}
+
+/* Filled accent. Hover darkens: white on the darker blue keeps more than 4.5:1. */
+.wb-btn--primary {
+	border-color: var(--wb-accent-solid);
+	background: var(--wb-accent-solid);
+	color: var(--wb-on-accent);
+}
+
+.wb-btn--primary:hover {
+	border-color: var(--wb-accent-solid);
+	background: color-mix(in srgb, var(--wb-accent-solid) 82%, #000);
+}
+
+.wb-btn--primary:disabled:hover {
+	border-color: var(--wb-accent-solid);
+	background: var(--wb-accent-solid);
+}
+
+.wb-btn--back {
+	gap: .35rem;
+}
+
+/* Tinted: the border half-way to the tint, a 14% wash, the text in the text colour. */
+.wb-btn[data-tint] {
+	border-color: color-mix(in srgb, var(--wb-tint) 50%, var(--wb-border));
+	background: color-mix(in srgb, var(--wb-tint) 14%, transparent);
+}
+
+.wb-btn[data-tint]:hover {
+	border-color: var(--wb-tint);
+	background: color-mix(in srgb, var(--wb-tint) 26%, transparent);
+}
+
+[data-tint="purple"] { --wb-tint: var(--wb-tint-purple); }
+[data-tint="violet"] { --wb-tint: var(--wb-tint-violet); }
+[data-tint="teal"] { --wb-tint: var(--wb-tint-teal); }
+[data-tint="green"] { --wb-tint: var(--wb-tint-green); }
+[data-tint="orange"] { --wb-tint: var(--wb-tint-orange); }
+[data-tint="pink"] { --wb-tint: var(--wb-tint-pink); }
+[data-tint="amber"] { --wb-tint: var(--wb-tint-amber); }
+[data-tint="blue"] { --wb-tint: var(--wb-tint-blue); }
+
+.wb-btn--ghost {
+	background: transparent;
+}
+
+.wb-btn--ghost:hover {
+	background: var(--wb-panel-2);
+}
+
+.wb-btn--danger {
+	background: transparent;
+	color: var(--wb-fail);
+}
+
+.wb-btn--danger:hover {
+	border-color: var(--wb-fail);
+	background: var(--wb-fail-bg);
+}
+
+.wb-btn--danger-solid {
+	border-color: var(--wb-fail);
+	background: var(--wb-fail);
+	color: var(--wb-on-status);
+}
+
+.wb-btn--danger-solid:hover {
+	border-color: var(--wb-fail);
+	background: color-mix(in srgb, var(--wb-fail) 85%, #000);
+}
+
+/* Icon only: a square, the icon muted until hover; aria-pressed="true" lights it in the accent. */
+.wb-btn--icon {
+	width: var(--wb-control-h);
+	padding: 0;
+	background: var(--wb-panel-2);
+	color: var(--wb-muted);
+}
+
+.wb-btn--icon .wb-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.wb-btn--icon:hover {
+	color: var(--wb-text);
+}
+
+.wb-btn--icon[aria-pressed="true"] {
+	border-color: var(--wb-accent);
+	color: var(--wb-accent);
+}
+
+/* The part of a panel icon that is the panel itself, filled while the panel shows. */
+.wb-btn--icon .wb-icon-fill {
+	fill: currentColor;
+	stroke: none;
+	opacity: 0;
+	transition: opacity var(--wb-fast) var(--wb-ease);
+}
+
+.wb-btn--icon[aria-pressed="true"] .wb-icon-fill {
+	opacity: .85;
+}
+
+.wb-btn--inline {
+	height: 26px;
+	padding: 0 .6rem;
+	border-radius: var(--wb-radius-sm);
+	font-size: .76rem;
+}
+
+.wb-btn--inline.wb-btn--icon {
+	width: 26px;
+	padding: 0;
+	border-color: transparent;
+	background: transparent;
+}
+
+.wb-btn--inline.wb-btn--icon:hover {
+	background: var(--wb-panel-2);
+}
+
+.wb-btn--link {
+	height: auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--wb-accent);
+	font-weight: 500;
+	letter-spacing: 0;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.wb-btn--link:hover {
+	color: var(--wb-text);
+}
+
+/* A pair in a domain colour (for example two journeys a tool starts): one filled, one outlined in the
+   same hue. The colour must give its text 4.5:1. */
+.wb-btn--solid {
+	border-color: var(--wb-btn-color, var(--wb-accent-solid));
+	background: var(--wb-btn-color, var(--wb-accent-solid));
+	color: var(--wb-btn-text, var(--wb-on-accent));
+}
+
+.wb-btn--solid:hover {
+	border-color: var(--wb-btn-color, var(--wb-accent-solid));
+	background: color-mix(in srgb, var(--wb-btn-color, var(--wb-accent-solid)) 85%, #000);
+}
+
+.wb-btn--outline {
+	border-color: var(--wb-btn-color, var(--wb-accent));
+	background: transparent;
+	color: var(--wb-btn-color, var(--wb-accent));
+}
+
+.wb-btn--outline:hover {
+	border-color: var(--wb-btn-color, var(--wb-accent));
+	background: color-mix(in srgb, var(--wb-btn-color, var(--wb-accent)) 10%, transparent);
+}
+
+/* A row of actions; .wb-btn-pair gives two buttons one width. */
+.wb-btn-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem;
+}
+
+.wb-btn-pair {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	gap: .6rem;
+}
+
+/* The close (×) of a dialog or a panel: a quiet square that sits in the corner. */
+.wb-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--wb-radius);
+	background: transparent;
+	color: var(--wb-muted);
+	cursor: pointer;
+	transition: background var(--wb-fast) var(--wb-ease), color var(--wb-fast) var(--wb-ease);
+}
+
+.wb-close:hover {
+	background: var(--wb-panel-2);
+	color: var(--wb-text);
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+	.wb-btn > span {
+		text-box: trim-both cap alphabetic;
+	}
+}
+
+/* A copy button answers with a tick in place of its icon for a moment (js/copy.js). */
+.wb-btn[data-wb-copied] .wb-icon {
+	color: var(--wb-success-text);
+}
+
+/* ---- components/form.css ---- */
+/*
+ * Fields: labels, inputs, textareas, selects, checkboxes, the search box and the combobox.
+ *
+ *   <div class="wb-field">
+ *     <label class="wb-label" for="token">One-time token</label>
+ *     <input class="wb-input" id="token" name="token">
+ *     <p class="wb-hint">Single use. Mint a fresh one for every launch.</p>
+ *   </div>
+ *
+ * A field is as tall as the buttons beside it (32px). A textarea grows with its text instead.
+ */
+
+.wb-field {
+	margin-bottom: .9rem;
+}
+
+.wb-label {
+	display: flex;
+	align-items: center;
+	gap: .3rem;
+	margin-bottom: .3rem;
+	font-size: .9rem;
+	font-weight: 600;
+}
+
+/* A field that does nothing in the current setup stays visible, faded, and says so. */
+.wb-label__note {
+	margin-left: .35rem;
+	color: var(--wb-muted);
+	font-size: .72rem;
+	font-style: italic;
+	font-weight: 400;
+}
+
+.wb-required {
+	margin-left: .15rem;
+	color: var(--wb-fail);
+}
+
+.wb-hint {
+	margin: .35rem 0 0;
+	color: var(--wb-muted);
+	font-size: .82rem;
+}
+
+.wb-input {
+	width: 100%;
+	height: var(--wb-control-h);
+	padding: 0 .65rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-sm);
+	background: var(--wb-control-bg);
+	color: var(--wb-text);
+	font: inherit;
+	transition: border-color var(--wb-fast) var(--wb-ease), box-shadow var(--wb-fast) var(--wb-ease);
+}
+
+textarea.wb-input {
+	height: auto;
+	min-height: 5rem;
+	padding: .5rem .65rem;
+	line-height: 1.45;
+	resize: vertical;
+}
+
+.wb-input--code {
+	font-family: var(--wb-font-mono);
+	font-size: .82rem;
+}
+
+.wb-input::placeholder {
+	color: var(--wb-muted);
+	opacity: 1;
+}
+
+.wb-input:hover {
+	border-color: color-mix(in srgb, var(--wb-muted) 60%, var(--wb-border));
+}
+
+/* Fields show focus as the accent border and a soft halo, not the outline ring. */
+.wb-input:focus,
+.wb-input:focus-visible {
+	outline: none;
+	border-color: var(--wb-accent);
+	box-shadow: 0 0 0 3px var(--wb-focus-halo);
+}
+
+.wb-input:disabled {
+	opacity: .55;
+	cursor: not-allowed;
+}
+
+.wb-input[aria-invalid="true"],
+.wb-input:user-invalid {
+	border-color: var(--wb-fail);
+}
+
+.wb-input[aria-invalid="true"]:focus,
+.wb-input:user-invalid:focus {
+	box-shadow: 0 0 0 3px var(--wb-fail-bg);
+}
+
+input[type="number"].wb-input {
+	appearance: textfield;
+}
+
+input[type="number"].wb-input::-webkit-inner-spin-button,
+input[type="number"].wb-input::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+/* Checkboxes and radios outside a segmented control: the native box in the accent. */
+.wb-check {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	cursor: pointer;
+}
+
+.wb-check input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--wb-accent-solid);
+	cursor: pointer;
+}
+
+/* The search box: a magnifier, and at its end what the filters left ("3 of 38 Clear"). It sits on
+   the panel colour with a firmer edge than other fields, so it reads as the first place to type. */
+.wb-search {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: var(--wb-control-h);
+	border: 1px solid color-mix(in srgb, var(--wb-muted) 55%, var(--wb-border));
+	border-radius: var(--wb-radius);
+	background: var(--wb-control-bg);
+	transition: border-color var(--wb-fast) var(--wb-ease), box-shadow var(--wb-fast) var(--wb-ease);
+}
+
+.wb-search::before {
+	content: "";
+	flex: none;
+	width: 15px;
+	height: 15px;
+	margin: 0 .5rem 0 .75rem;
+	background: var(--wb-muted);
+	-webkit-mask: var(--wb-search-icon) center / 15px 15px no-repeat;
+	mask: var(--wb-search-icon) center / 15px 15px no-repeat;
+}
+
+.wb-search:hover {
+	border-color: var(--wb-muted);
+}
+
+.wb-search:focus-within {
+	border-color: var(--wb-accent);
+	box-shadow: 0 0 0 3px var(--wb-focus-halo);
+}
+
+.wb-search input {
+	flex: 1 1 auto;
+	width: 0;
+	min-width: 0;
+	height: 100%;
+	padding: 0 .5rem 0 0;
+	border: 0;
+	background: transparent;
+	color: var(--wb-text);
+	font: inherit;
+	outline: none;
+}
+
+.wb-search input::placeholder {
+	color: var(--wb-muted);
+}
+
+.wb-search input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.wb-search__info {
+	display: flex;
+	flex: none;
+	align-items: baseline;
+	gap: .45rem;
+	padding-right: .75rem;
+	color: var(--wb-muted);
+	font-size: .8rem;
+	white-space: nowrap;
+}
+
+.wb-search__info b {
+	color: var(--wb-text);
+	font-variant-numeric: tabular-nums;
+}
+
+.wb-search__info a {
+	color: var(--wb-accent);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/*
+ * Selects. Where the browser can (appearance: base-select), the page draws the list: exactly as wide
+ * as the field, the chosen option on a tint, no check mark, long options wrapping. The closed field
+ * shows the choice through a <button><selectedcontent></selectedcontent></button>, which must be the
+ * select's first child; it ends with an ellipsis, and the full label goes in the select's title.
+ *
+ *   <select class="wb-input wb-select" name="surface">
+ *     <button type="button" class="wb-select__button"><selectedcontent></selectedcontent></button>
+ *     <option value="a">Integration page</option>
+ *   </select>
+ *
+ * Elsewhere the system list opens, under the same closed field with a drawn chevron.
+ */
+select.wb-select {
+	padding-right: 2.2rem;
+	appearance: none;
+	background-image: none;
+	cursor: pointer;
+}
+
+/* The chevron for browsers without base-select: a mask on a wrapper is not possible on a select,
+   so the fallback draws it as a background in the muted grey of both themes. */
+@supports not (appearance: base-select) {
+	select.wb-select {
+		background: var(--wb-control-bg) url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2012%208%22%20fill=%22none%22%3E%3Cpath%20d=%22M1%201.5L6%206.5L11%201.5%22%20stroke=%22%23888c99%22%20stroke-width=%221.7%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E') no-repeat right .75rem center / 12px 8px;
+	}
+}
+
+@supports (appearance: base-select) {
+	select.wb-select,
+	select.wb-select::picker(select) {
+		appearance: base-select;
+	}
+
+	select.wb-select {
+		display: flex;
+		align-items: center;
+		gap: .5rem;
+		padding: 0 .75rem 0 .65rem;
+	}
+
+	/* What the closed field shows. Button styles are for buttons that act, so this one opts out. */
+	select.wb-select > .wb-select__button {
+		all: unset;
+		display: block;
+		flex: 1;
+		min-width: 0;
+	}
+
+	select.wb-select selectedcontent {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	select.wb-select::picker-icon {
+		content: "";
+		flex: none;
+		width: 12px;
+		height: 8px;
+		background: var(--wb-muted);
+		-webkit-mask: var(--wb-chevron-down) center / 12px 8px no-repeat;
+		mask: var(--wb-chevron-down) center / 12px 8px no-repeat;
+		transition: rotate .18s var(--wb-ease);
+	}
+
+	select.wb-select:open::picker-icon {
+		rotate: 180deg;
+	}
+
+	select.wb-select:open {
+		border-color: var(--wb-accent);
+		box-shadow: 0 0 0 3px var(--wb-focus-halo);
+	}
+
+	/* width, not min-width: the closed field sizes to the chosen option only, so a min-width made
+	   lists wider than their field. */
+	select.wb-select::picker(select) {
+		width: anchor-size(width);
+		max-height: min(22rem, 60vh);
+		margin: 4px 0;
+		padding: 4px;
+		border: 1px solid var(--wb-border);
+		border-radius: var(--wb-radius);
+		background: var(--wb-panel);
+		color: var(--wb-text);
+		box-shadow: var(--wb-shadow);
+	}
+
+	select.wb-select option {
+		padding: .4rem .6rem;
+		border-radius: var(--wb-radius-sm);
+		white-space: normal;
+		cursor: pointer;
+	}
+
+	select.wb-select option:hover,
+	select.wb-select option:focus-visible {
+		background: var(--wb-panel-2);
+		outline: none;
+	}
+
+	select.wb-select option:checked {
+		background: color-mix(in srgb, var(--wb-accent) 14%, transparent);
+		font-weight: 600;
+	}
+
+	select.wb-select option::checkmark {
+		display: none;
+	}
+
+	select.wb-select option:disabled {
+		opacity: .5;
+		cursor: not-allowed;
+	}
+}
+
+/* Combobox: a field that filters a list (js/combobox.js). The active option is filled; the chosen
+   one is tinted. */
+.wb-combo {
+	position: relative;
+}
+
+.wb-combo > .wb-input {
+	padding-right: 2.2rem;
+	background-image: none;
+}
+
+.wb-combo::after {
+	content: "";
+	position: absolute;
+	top: calc(var(--wb-control-h) / 2 - 4px);
+	right: .75rem;
+	width: 12px;
+	height: 8px;
+	background: var(--wb-muted);
+	-webkit-mask: var(--wb-chevron-down) center / 12px 8px no-repeat;
+	mask: var(--wb-chevron-down) center / 12px 8px no-repeat;
+	pointer-events: none;
+}
+
+.wb-listbox {
+	position: absolute;
+	z-index: 20;
+	left: 0;
+	right: 0;
+	max-height: 15rem;
+	margin: .25rem 0 0;
+	padding: .25rem;
+	overflow-y: auto;
+	list-style: none;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius);
+	background: var(--wb-panel);
+	box-shadow: var(--wb-shadow);
+}
+
+.wb-listbox [role="option"] {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: .75rem;
+	padding: .4rem .6rem;
+	border-radius: var(--wb-radius-xs);
+	cursor: pointer;
+	font-size: .92rem;
+}
+
+.wb-listbox [role="option"] small {
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .76rem;
+}
+
+.wb-listbox [role="option"]:hover,
+.wb-listbox [role="option"][aria-selected="true"] {
+	background: var(--wb-panel-2);
+}
+
+.wb-listbox [role="option"].is-active {
+	background: var(--wb-accent-solid);
+	color: var(--wb-on-accent);
+}
+
+.wb-listbox [role="option"].is-active small {
+	color: inherit;
+	opacity: .85;
+}
+
+.wb-listbox__group {
+	padding: .45rem .6rem .2rem;
+	color: var(--wb-muted);
+	font-size: .68rem;
+	font-weight: 700;
+	letter-spacing: .07em;
+	text-transform: uppercase;
+}
+
+.wb-listbox__empty {
+	padding: .4rem .6rem;
+	color: var(--wb-muted);
+	font-size: .88rem;
+}
+
+/* A panel or a dialog sits on a lighter ground than the page, so its fields take the page colour. */
+.wb-panel,
+.wb-tile,
+.wb-card,
+.wb-dialog,
+.wb-island {
+	--wb-control-bg: var(--wb-bg);
+}
+
+/* ---- components/selection.css ---- */
+/*
+ * Picking one of a few: the segmented control, the link switch, chips with counts, the tally, and
+ * tabs in a title. Each says which choice is on with one look: the filled accent.
+ */
+
+/*
+ * Segmented control: radios in a track, with a thumb that slides to the checked one. Native radios
+ * give the group, the arrow keys and the form value; no script.
+ *
+ *   <div class="wb-segmented" style="--count: 2" role="radiogroup" aria-label="Open the cashier">
+ *     <label class="wb-segment"><input type="radio" name="open" value="frame" checked><span>In a frame here</span></label>
+ *     <label class="wb-segment"><input type="radio" name="open" value="tab"><span>In a new tab</span></label>
+ *   </div>
+ *
+ * Its total height is --wb-control-h: 3px padding twice, 1px border twice, and the label line.
+ */
+.wb-segmented {
+	--i: 0;
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--count, 2), 1fr);
+	padding: 3px;
+	border: 1px solid var(--wb-border);
+	border-radius: 11px;
+	background: var(--wb-panel-2);
+}
+
+.wb-segmented::before {
+	content: "";
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	left: 3px;
+	width: calc((100% - 6px) / var(--count, 2));
+	border-radius: var(--wb-radius);
+	background: var(--wb-accent-solid);
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--wb-accent-solid) 45%, transparent);
+	transform: translateX(calc(var(--i) * 100%));
+	transition: transform .28s cubic-bezier(.34, 1.3, .5, 1);
+}
+
+.wb-segmented:has(.wb-segment:nth-child(2) input:checked) { --i: 1; }
+.wb-segmented:has(.wb-segment:nth-child(3) input:checked) { --i: 2; }
+.wb-segmented:has(.wb-segment:nth-child(4) input:checked) { --i: 3; }
+.wb-segmented:has(.wb-segment:nth-child(5) input:checked) { --i: 4; }
+
+.wb-segment {
+	position: relative;
+	z-index: 1;
+	margin: 0;
+}
+
+.wb-segment input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wb-segment span {
+	display: block;
+	padding: 0 .75rem;
+	border-radius: var(--wb-radius);
+	color: var(--wb-muted);
+	font-size: .86rem;
+	font-weight: 500;
+	line-height: calc(var(--wb-control-h) - 8px);
+	text-align: center;
+	white-space: nowrap;
+	cursor: pointer;
+	user-select: none;
+	transition: color var(--wb-mid) var(--wb-ease), background .14s var(--wb-ease), transform var(--wb-fast) var(--wb-ease);
+}
+
+.wb-segment:hover input:not(:checked) + span {
+	background: color-mix(in srgb, var(--wb-text) 5%, transparent);
+	color: var(--wb-text);
+}
+
+.wb-segment:active span {
+	transform: scale(.97);
+}
+
+.wb-segment input:checked + span {
+	color: var(--wb-on-accent);
+	font-weight: 600;
+}
+
+.wb-segment input:focus-visible + span {
+	outline: 2px solid var(--wb-accent);
+	outline-offset: 2px;
+}
+
+/* Centred by the capitals: the line is trimmed and the room around it becomes padding. */
+@supports (text-box: trim-both cap alphabetic) {
+	.wb-segment span {
+		padding-block: calc((var(--wb-control-h) - 8px - 1cap) / 2);
+		line-height: normal;
+		text-box: trim-both cap alphabetic;
+	}
+}
+
+/*
+ * Link switch: the same look for choices that are pages (an environment), so it works without
+ * script and the choice lives in the address. aria-current="true" marks the one in use.
+ *
+ *   <nav class="wb-switch" aria-label="Environment">
+ *     <a href="?env=qa" aria-current="false">QA</a><a href="?env=prod" aria-current="true">PROD</a>
+ *   </nav>
+ */
+.wb-switch {
+	display: inline-flex;
+	gap: 2px;
+	height: var(--wb-control-h);
+	padding: 2px;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius);
+	background: var(--wb-panel);
+}
+
+.wb-switch > a,
+.wb-switch > button,
+.wb-switch > label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 5.5rem;
+	padding: 0 .9rem;
+	border: 0;
+	border-radius: var(--wb-radius-sm);
+	background: transparent;
+	color: var(--wb-muted);
+	font: inherit;
+	font-size: .8rem;
+	font-weight: 700;
+	letter-spacing: .07em;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.wb-switch > :hover {
+	background: var(--wb-panel-2);
+	color: var(--wb-text);
+	text-decoration: none;
+}
+
+.wb-switch > [aria-current="true"],
+.wb-switch > [aria-pressed="true"],
+.wb-switch > label:has(input:checked) {
+	background: var(--wb-accent-solid);
+	color: var(--wb-on-accent);
+}
+
+.wb-switch > label input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wb-switch > label:has(input:focus-visible) {
+	outline: 2px solid var(--wb-accent);
+	outline-offset: 2px;
+}
+
+/*
+ * Chips: a filter with a count, pills in a row. "All" first. The count is what that choice would
+ * leave on screen with the other filters as they are.
+ *
+ *   <nav class="wb-chips" aria-label="Platform">
+ *     <a class="wb-chip" href="?" aria-current="true">All <span class="wb-chip__count">38</span></a>
+ *   </nav>
+ */
+.wb-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .35rem;
+}
+
+.wb-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	height: var(--wb-control-h);
+	padding: 0 .75rem;
+	border: 0;
+	border-radius: var(--wb-radius-pill);
+	background: var(--wb-panel-2);
+	color: var(--wb-muted);
+	font: inherit;
+	font-size: .78rem;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.wb-chip:hover {
+	color: var(--wb-text);
+	text-decoration: none;
+}
+
+.wb-chip[aria-current="true"],
+.wb-chip[aria-pressed="true"] {
+	background: var(--wb-accent-solid);
+	color: var(--wb-on-accent);
+}
+
+/* Lighter than the label, in the same colour: faded with opacity it fell under 4.5:1. */
+.wb-chip__count {
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+}
+
+/*
+ * Tally: how many items are in each state, and a filter: each count is a link to only that state.
+ * The number takes the state's colour; there is no dot.
+ *
+ *   <nav class="wb-tally" aria-label="Status">
+ *     <a class="wb-tally__item" data-status="fail" href="?status=fail" aria-current="false"><b>3</b> failing</a>
+ *   </nav>
+ */
+.wb-tally {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .85rem;
+	color: var(--wb-muted);
+	font-size: .86rem;
+}
+
+.wb-tally__item {
+	display: inline-flex;
+	align-items: baseline;
+	gap: .3rem;
+	margin: -.2rem -.45rem;
+	padding: .2rem .45rem;
+	border-radius: var(--wb-radius-sm);
+	color: inherit;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.wb-tally__item b {
+	color: var(--wb-text);
+	font-variant-numeric: tabular-nums;
+}
+
+.wb-tally__item[data-status="ok"] b { color: var(--wb-ok); }
+.wb-tally__item[data-status="warn"] b { color: var(--wb-warn); }
+.wb-tally__item[data-status="fail"] b { color: var(--wb-fail); }
+.wb-tally__item[data-status="none"] b { color: var(--wb-none); }
+
+.wb-tally__item:hover {
+	background: var(--wb-panel-2);
+	color: var(--wb-text);
+	text-decoration: none;
+}
+
+.wb-tally__item[aria-current="true"] {
+	background: color-mix(in srgb, var(--wb-accent) 16%, transparent);
+	color: var(--wb-text);
+}
+
+/*
+ * Tabs in a title: two or three views of the same thing, written as the page's heading. They must
+ * not look like the segmented control, which picks a setting, not a view. A count beside a tab takes
+ * the colour of what it counts.
+ *
+ *   <nav class="wb-title-tabs" aria-label="View">
+ *     <a href="?" aria-current="page">brand health</a>
+ *     <a href="?view=methods">method health<sup class="wb-title-tabs__count" data-status="fail">3</sup></a>
+ *   </nav>
+ */
+.wb-title-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .2rem 1rem;
+}
+
+.wb-title-tabs > a {
+	position: relative;
+	display: inline-flex;
+	align-items: flex-start;
+	gap: .2rem;
+	padding: .1rem 0;
+	color: var(--wb-muted);
+	font-size: 1.3rem;
+	font-weight: 700;
+	line-height: 1.25;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color .15s var(--wb-ease);
+}
+
+.wb-title-tabs > a::after {
+	content: "";
+	position: absolute;
+	right: 0;
+	bottom: -.2rem;
+	left: 0;
+	height: 3px;
+	border-radius: 3px;
+	background: transparent;
+	transition: background .15s var(--wb-ease);
+}
+
+.wb-title-tabs > a:hover {
+	color: var(--wb-text);
+}
+
+.wb-title-tabs > a:hover::after {
+	background: var(--wb-border);
+}
+
+.wb-title-tabs > a[aria-current="page"] {
+	color: var(--wb-text);
+}
+
+.wb-title-tabs > a[aria-current="page"]::after {
+	background: var(--wb-accent-solid);
+}
+
+.wb-title-tabs__count {
+	margin-top: .05rem;
+	font-size: .72rem;
+	font-weight: 800;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.wb-title-tabs__count[data-status="fail"] { color: var(--wb-fail); }
+.wb-title-tabs__count[data-status="warn"] { color: var(--wb-warn); }
+
+/*
+ * Theme toggle: a pill that shows the theme in use, with its icon on a knob on the other side.
+ *
+ *   <button type="button" class="wb-theme" data-wb-theme-toggle role="switch" aria-checked="false"
+ *           aria-label="Dark theme">
+ *     <span class="wb-theme__label wb-theme__label--light">Light</span>
+ *     <span class="wb-theme__label wb-theme__label--dark">Dark</span>
+ *     <span class="wb-theme__knob"><span class="wb-theme__sun">(sun icon)</span><span class="wb-theme__moon">(moon icon)</span></span>
+ *   </button>
+ */
+.wb-theme {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 0 0 auto;
+	height: var(--wb-control-h);
+	padding: 2px;
+	border: 1px solid var(--wb-border);
+	border-radius: 60px;
+	background: var(--wb-panel-2);
+	color: var(--wb-text);
+	font: inherit;
+	font-size: .82rem;
+	font-weight: 500;
+	cursor: pointer;
+	overflow: hidden;
+	transition: border-color var(--wb-mid) var(--wb-ease);
+}
+
+.wb-theme:hover {
+	border-color: var(--wb-muted);
+}
+
+.wb-theme__label {
+	white-space: nowrap;
+}
+
+/* Light shows unless the page is dark: the label "Light" and the sun. */
+.wb-theme__label--dark,
+.wb-theme__moon {
+	display: none;
+}
+
+.wb-theme__sun {
+	display: flex;
+}
+
+.wb-theme__label--light {
+	padding: 0 40px 0 12px;
+}
+
+:root[data-theme="dark"] .wb-theme__label--light,
+:root[data-theme="dark"] .wb-theme__sun {
+	display: none;
+}
+
+:root[data-theme="dark"] .wb-theme__label--dark {
+	display: inline;
+	padding: 0 12px 0 40px;
+}
+
+:root[data-theme="dark"] .wb-theme__moon {
+	display: flex;
+}
+
+.wb-theme__knob {
+	position: absolute;
+	top: 50%;
+	left: calc(100% - 30px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: 1px solid var(--wb-border);
+	border-radius: 50%;
+	background: var(--wb-panel);
+	transform: translateY(-50%);
+	transition: left var(--wb-slow) var(--wb-ease);
+}
+
+:root[data-theme="dark"] .wb-theme__knob {
+	left: 2px;
+}
+
+.wb-theme .wb-icon {
+	width: 15px;
+	height: 15px;
+}
+
+/* ---- components/badge.css ---- */
+/*
+ * Small labels.
+ *
+ *   .wb-pill[data-status]   the verdict, filled in the state's colour: HEALTHY, FAILING
+ *   .wb-tag[data-kind]      a fact about an item, outlined: "Low traffic", "Files missing", "Alert"
+ *   .wb-count[data-mark]    a number in a round chip, beside a link or a title
+ *   .wb-badge               the build or version beside a tool's name, in monospace
+ *   .wb-mark[data-mark]     a status icon (tick, cross, exclamation) at the end of a line
+ *   .wb-state[data-status]  a state written in its colour with an icon before it, for table cells
+ *
+ * Write labels in plain case in the markup; the pill sets capitals itself.
+ */
+
+.wb-pill {
+	display: inline-flex;
+	align-self: flex-start;
+	justify-self: start;
+	align-items: center;
+	padding: .12rem .45rem;
+	border-radius: var(--wb-radius-xs);
+	background: var(--wb-none);
+	color: var(--wb-on-status);
+	font-size: .66rem;
+	font-weight: 700;
+	letter-spacing: .06em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.wb-pill[data-status="ok"] { background: var(--wb-ok); }
+.wb-pill[data-status="warn"] { background: var(--wb-warn); }
+.wb-pill[data-status="fail"] { background: var(--wb-fail); }
+.wb-pill[data-status="planned"] { background: var(--wb-planned); }
+.wb-pill[data-status="info"] { background: var(--wb-accent-solid); color: var(--wb-on-accent); }
+
+.wb-pill--large {
+	padding: .2rem .55rem;
+	font-size: .72rem;
+}
+
+.wb-tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 .3rem;
+	border: 1px solid var(--wb-border);
+	border-radius: 3px;
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .7rem;
+	font-weight: 600;
+	line-height: 1.45;
+	white-space: nowrap;
+}
+
+.wb-tag[data-kind="warn"] {
+	border-color: var(--wb-warn-border);
+	background: var(--wb-warn-bg);
+	color: var(--wb-warn);
+}
+
+.wb-tag[data-kind="fail"] {
+	border-color: color-mix(in srgb, var(--wb-fail) 60%, transparent);
+	background: var(--wb-fail-bg);
+	color: var(--wb-fail);
+}
+
+.wb-tag[data-kind="ok"] {
+	border-color: color-mix(in srgb, var(--wb-ok) 55%, transparent);
+	color: var(--wb-ok);
+}
+
+.wb-tag[data-kind="info"] {
+	border-color: color-mix(in srgb, var(--wb-accent) 50%, var(--wb-border));
+	color: var(--wb-accent-text);
+}
+
+/* A label in the hue of its group (a batch, a team): set --wb-hue to one of --wb-group-0..7. */
+.wb-tag[data-kind="group"] {
+	border-color: color-mix(in srgb, var(--wb-hue, var(--wb-group-0)) 55%, transparent);
+	background: color-mix(in srgb, var(--wb-hue, var(--wb-group-0)) 14%, transparent);
+	color: var(--wb-text);
+	font-family: inherit;
+}
+
+.wb-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.35rem;
+	height: 1.25rem;
+	padding: 0 .4rem;
+	border-radius: var(--wb-radius-pill);
+	background: color-mix(in srgb, var(--wb-accent) 16%, transparent);
+	color: var(--wb-accent-text);
+	font-size: .72rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.wb-count[data-mark="fail"] { background: var(--wb-fail-bg); color: var(--wb-fail); }
+.wb-count[data-mark="warn"] { background: var(--wb-warn-bg); color: var(--wb-warn); }
+.wb-count[data-mark="ok"] { background: var(--wb-ok-bg); color: var(--wb-ok); }
+.wb-count[data-mark="none"] { background: var(--wb-bg); color: var(--wb-muted); }
+
+.wb-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: .18rem .5rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-pill);
+	background: var(--wb-panel-2);
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .7rem;
+	font-weight: 500;
+	letter-spacing: .02em;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.wb-mark {
+	display: inline-grid;
+	flex: none;
+	width: 15px;
+	height: 15px;
+	color: var(--wb-muted);
+}
+
+.wb-mark .wb-icon {
+	width: 15px;
+	height: 15px;
+}
+
+.wb-mark[data-mark="ok"] { color: var(--wb-ok); }
+.wb-mark[data-mark="warn"] { color: var(--wb-warn); }
+.wb-mark[data-mark="fail"] { color: var(--wb-fail); }
+
+.wb-state {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	color: var(--wb-muted);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.wb-state .wb-icon {
+	width: 14px;
+	height: 14px;
+}
+
+.wb-state[data-status="ok"] { color: var(--wb-ok); }
+.wb-state[data-status="warn"] { color: var(--wb-warn); }
+.wb-state[data-status="fail"] { color: var(--wb-fail); }
+.wb-state[data-status="none"] { color: var(--wb-none); }
+
+/* ---- components/card.css ---- */
+/*
+ * Status cards on a board: one card per thing watched (a service, a site, a job).
+ *
+ *   <div class="wb-grid wb-grid--aligned">
+ *     <article class="wb-card" data-status="fail" data-wb-filter-item="board" data-find="alpha web">
+ *       <a class="wb-card__link" href="/items/alpha">
+ *         <span class="wb-card__title">Alpha</span>
+ *         <span class="wb-card__meta">Web <span class="wb-tag" data-kind="warn">Low traffic</span></span>
+ *         <span class="wb-pill" data-status="fail">Failing</span>
+ *         <span class="wb-card__reason">the deposit page did not load (network request failed)</span>
+ *       </a>
+ *       <div class="wb-steps">...</div>
+ *       <div class="wb-card__trend" data-wb-chart="..." data-status="fail" data-height="30"></div>
+ *       <div class="wb-card__foot">release/4.17.1 <span class="wb-mono">450bbbb</span></div>
+ *     </article>
+ *   </div>
+ *
+ * The state reads three ways: the coloured edge, the pill, the reason. A failing or degraded card
+ * also takes a faint wash of its colour, so the eye finds it in a grid of forty.
+ */
+
+.wb-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	gap: .85rem;
+}
+
+.wb-card {
+	display: flex;
+	flex-direction: column;
+	gap: .4rem;
+	min-width: 0;
+	min-height: 118px;
+	padding: .8rem .9rem;
+	border: 1px solid var(--wb-border);
+	border-left: 4px solid var(--wb-none);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+}
+
+.wb-card[data-status="ok"] { border-left-color: var(--wb-ok); }
+/* The wash lies on the page colour, so the card looks the same on a page, in a panel or a demo. */
+.wb-card[data-status="warn"] { border-left-color: var(--wb-warn); background: linear-gradient(var(--wb-warn-bg), var(--wb-warn-bg)), var(--wb-bg); }
+.wb-card[data-status="fail"] { border-left-color: var(--wb-fail); background: linear-gradient(var(--wb-fail-bg), var(--wb-fail-bg)), var(--wb-bg); }
+
+.wb-card:focus-within {
+	outline: 2px solid var(--wb-accent);
+	outline-offset: 2px;
+}
+
+.wb-card:focus-within .wb-card__link:focus-visible {
+	outline: none;
+}
+
+/* The link covers the name, the meta line, the verdict and the reason; controls stay outside it. */
+.wb-card__link {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: .4rem;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.wb-card__link:hover {
+	text-decoration: none;
+}
+
+.wb-card__link:hover .wb-card__title {
+	text-decoration: underline;
+}
+
+.wb-card__title {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	font-size: .95rem;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wb-card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .2rem .4rem;
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .72rem;
+}
+
+.wb-card__reason {
+	display: block;
+	color: var(--wb-muted);
+	font-size: .82rem;
+	line-height: 1.4;
+}
+
+/* What changed lately, in the accent: "Started 12m after release/4.17.1". */
+.wb-card__note {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--wb-accent);
+	font-size: .76rem;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wb-card__trend {
+	height: 30px;
+	margin-top: .1rem;
+}
+
+.wb-card__foot {
+	display: flex;
+	align-items: center;
+	gap: .3rem;
+	min-width: 0;
+	min-height: 16px;
+	margin-top: .15rem;
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .66rem;
+}
+
+.wb-card__foot > :first-child {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wb-card__foot > .wb-mono:last-child {
+	margin-left: auto;
+	color: var(--wb-text);
+	font-weight: 600;
+}
+
+/*
+ * Steps: the numbers a journey passes through, in wells of equal width.
+ *   <div class="wb-steps"><span><i>opened</i><b>723</b></span><span><i>paid</i><b>476</b></span></div>
+ */
+.wb-steps {
+	display: flex;
+	gap: 2px;
+	margin-top: auto;
+	color: var(--wb-muted);
+	font-family: var(--wb-font-mono);
+	font-size: .68rem;
+}
+
+.wb-steps > span {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
+	min-width: 0;
+	padding: .25rem .1rem;
+	border-radius: var(--wb-radius-xs);
+	background: var(--wb-panel-2);
+}
+
+.wb-steps i {
+	font-size: .58rem;
+	font-style: normal;
+	letter-spacing: .04em;
+}
+
+.wb-steps b {
+	color: var(--wb-text);
+	font-size: .74rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Aligned rows: each line of a card sits level with the same line of the cards beside it, whatever
+ * wraps above it. The cards share the grid's rows (subgrid); an empty line takes no room, and the
+ * space between rows of cards is the cards' own margin.
+ */
+@supports (grid-template-rows: subgrid) {
+	.wb-grid--aligned {
+		row-gap: 0;
+	}
+
+	.wb-grid--aligned > .wb-card {
+		--gap: .4rem;
+		display: grid;
+		grid-row: span 8;
+		grid-template-rows: subgrid;
+		row-gap: 0;
+		min-height: 0;
+		margin-bottom: .85rem;
+	}
+
+	.wb-grid--aligned .wb-card__link {
+		display: grid;
+		grid-row: 1 / span 5;
+		grid-template-rows: subgrid;
+		row-gap: 0;
+		justify-items: start;
+	}
+
+	.wb-grid--aligned .wb-card__title { grid-row: 1; }
+	.wb-grid--aligned .wb-card__meta { grid-row: 2; margin-top: var(--gap); }
+	.wb-grid--aligned .wb-card__link > .wb-pill { grid-row: 3; margin-top: var(--gap); }
+	.wb-grid--aligned .wb-card__reason { grid-row: 4; margin-top: var(--gap); }
+	.wb-grid--aligned .wb-card__note { grid-row: 5; margin-top: var(--gap); }
+	.wb-grid--aligned .wb-card > .wb-steps { grid-row: 6; margin-top: calc(var(--gap) * 1.5); }
+	.wb-grid--aligned .wb-card > .wb-card__trend { grid-row: 7; margin-top: calc(var(--gap) + .1rem); }
+	.wb-grid--aligned .wb-card > .wb-card__foot { grid-row: 8; margin-top: calc(var(--gap) + .15rem); }
+}
+
+/*
+ * Group cards by state, worst first, with a heading per group that can fold.
+ *   <section class="wb-group"><h2 class="wb-group__title">Failing <span>3</span></h2>...</section>
+ */
+.wb-group + .wb-group {
+	margin-top: 1.25rem;
+}
+
+.wb-group__title {
+	display: flex;
+	align-items: baseline;
+	gap: .5rem;
+	margin: 0 0 .6rem;
+	padding-bottom: .4rem;
+	border-bottom: 1px solid var(--wb-border);
+	color: var(--wb-muted);
+	font-size: .74rem;
+	font-weight: 700;
+	letter-spacing: .07em;
+	text-transform: uppercase;
+}
+
+.wb-group__title span {
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/*
+ * Wall screen: <html data-wall> (js/layout.js wireWall), a board cast to a TV and read from across a
+ * room.
+ *   - A card fills with its state instead of tinting its edge: a faint wash reads as one more shade of
+ *     background at that distance, which is the one distance this exists for.
+ *   - Degraded is striped, so it is told from failing and healthy without the hue.
+ *   - The name carries the weight. The trend and the commit go: nobody reads them from a sofa.
+ *   - What nobody can use from across a room hides ([data-wb-wall-hide], an empty search); the way
+ *     out (the toggle) stays, or the wall becomes a page with no exit.
+ */
+:root[data-wall] {
+	--wb-page-max: none;
+}
+
+:root[data-wall] [data-wb-wall-hide],
+:root[data-wall] .wb-head__sub,
+:root[data-wall] .wb-search:has(input:placeholder-shown),
+:root[data-wall] .wb-card__trend,
+:root[data-wall] .wb-card__foot > .wb-mono {
+	display: none !important;
+}
+
+:root:not([data-wall]) [data-wb-wall-label="on"],
+:root[data-wall] [data-wb-wall-label="off"] {
+	display: none;
+}
+
+:root[data-wall] .wb-grid {
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: .6rem;
+}
+
+:root[data-wall] .wb-card__title {
+	font-size: 1.35rem;
+	font-weight: 700;
+	letter-spacing: -.01em;
+}
+
+:root[data-wall] .wb-card__reason {
+	font-size: .9rem;
+}
+
+/* On a filled card every part takes the text colour of the fill; wells and tags darken it in light
+   and lighten it in dark, which keeps their text above 4.5:1 on all three fills. */
+:root[data-wall] .wb-card:is([data-status="ok"], [data-status="warn"], [data-status="fail"]) {
+	--wb-text: var(--wb-on-status);
+	--wb-muted: var(--wb-on-status);
+	--wb-accent: var(--wb-on-status);
+	--wb-panel-2: light-dark(rgb(0 0 0 / .2), rgb(255 255 255 / .3));
+	border-color: transparent;
+	color: var(--wb-on-status);
+}
+
+:root[data-wall] .wb-card[data-status="ok"] { background: var(--wb-ok); }
+:root[data-wall] .wb-card[data-status="fail"] { background: var(--wb-fail); }
+/* Amber in both themes, with dark text: the light theme's warn is a text colour, brown as a fill. */
+:root[data-wall] .wb-card[data-status="warn"] {
+	--wb-on-status: #14171f;
+	--wb-panel-2: rgb(0 0 0 / .14);
+	background: repeating-linear-gradient(135deg, rgb(0 0 0 / .1) 0 10px, transparent 10px 20px), #ffc53d;
+}
+
+:root[data-wall] .wb-card:is([data-status="ok"], [data-status="warn"], [data-status="fail"]) :is(.wb-pill, .wb-tag) {
+	border-color: transparent;
+	background: var(--wb-panel-2);
+	color: var(--wb-on-status);
+}
+
+/* ---- components/chart.css ---- */
+/*
+ * Charts drawn by js/chart.js: the current period as a line over a fading area, the previous one
+ * dashed behind it, the last point marked. The colour follows data-status.
+ *
+ *   <figure class="wb-chart-frame">
+ *     <p class="wb-chart-frame__peak">Busiest hour: 250 sessions</p>
+ *     <div data-wb-chart="12,30,..." data-wb-previous="10,28,..." data-status="ok" data-height="180"
+ *          aria-label="Sessions by hour, last 24 hours"></div>
+ *     <div class="wb-chart-frame__axis"><span>24 hours ago</span><span>12 hours ago</span><span>Now</span></div>
+ *     <figcaption class="wb-chart-frame__legend"><span class="wb-key">These 24 hours</span>
+ *       <span class="wb-key wb-key--previous">A week earlier</span></figcaption>
+ *   </figure>
+ */
+
+.wb-chart {
+	display: block;
+	color: var(--wb-accent);
+}
+
+.wb-chart[data-status="ok"] { color: var(--wb-ok); }
+.wb-chart[data-status="warn"] { color: var(--wb-warn); }
+.wb-chart[data-status="fail"] { color: var(--wb-fail); }
+.wb-chart[data-status="none"] { color: var(--wb-none); }
+
+.wb-chart__svg {
+	display: block;
+	overflow: visible;
+}
+
+.wb-chart__line {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.wb-chart__previous {
+	fill: none;
+	stroke: var(--wb-muted);
+	stroke-width: 1.2;
+	stroke-dasharray: 3 3;
+	opacity: .8;
+}
+
+.wb-chart__dot {
+	fill: currentColor;
+	stroke: var(--wb-panel);
+	stroke-width: 1.5;
+}
+
+/* A chart with its numbers around it: the peak above, the time axis and the legend below. */
+.wb-chart-frame {
+	margin: 0;
+	padding: .75rem .85rem .6rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-bg);
+}
+
+.wb-chart-frame__peak {
+	margin: 0 0 .4rem;
+	color: var(--wb-muted);
+	font-size: .76rem;
+}
+
+.wb-chart-frame__axis {
+	display: flex;
+	justify-content: space-between;
+	margin-top: .35rem;
+	color: var(--wb-muted);
+	font-size: .76rem;
+}
+
+.wb-chart-frame__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .3rem 1.2rem;
+	margin-top: .4rem;
+	color: var(--wb-muted);
+	font-size: .76rem;
+}
+
+.wb-key {
+	display: inline-flex;
+	align-items: center;
+	gap: .45rem;
+}
+
+.wb-key::before {
+	content: "";
+	width: 18px;
+	height: 0;
+	border-top: 2px solid var(--wb-key-color, var(--wb-accent));
+}
+
+.wb-key--previous::before {
+	border-top: 2px dashed var(--wb-muted);
+}
+
+/* A progress bar: --value from 0% to 100%; a stacked bar holds one span per part. */
+.wb-bar {
+	display: flex;
+	height: 6px;
+	overflow: hidden;
+	border-radius: var(--wb-radius-pill);
+	background: var(--wb-panel-2);
+}
+
+.wb-bar > span {
+	width: var(--value, 0%);
+	min-width: 0;
+	background: var(--wb-bar-color, var(--wb-ok));
+	transition: width .3s var(--wb-ease-out);
+}
+
+.wb-bar > span[data-status="ok"] { --wb-bar-color: var(--wb-ok); }
+.wb-bar > span[data-status="warn"] { --wb-bar-color: var(--wb-warn); }
+.wb-bar > span[data-status="fail"] { --wb-bar-color: var(--wb-fail); }
+.wb-bar > span[data-status="planned"] { --wb-bar-color: var(--wb-planned); }
+.wb-bar > span[data-status="none"] { --wb-bar-color: var(--wb-none); }
+
+/* ---- components/table.css ---- */
+/*
+ * Tables.
+ *
+ *   <h3 class="wb-table-title">Deposits</h3>
+ *   <div class="wb-table-scroll">
+ *     <table class="wb-table" data-wb-sortable>
+ *       <thead><tr><th data-sort="text">Method</th><th class="wb-num" data-sort="number" aria-sort="descending">Sessions</th></tr></thead>
+ *       <tbody><tr><th scope="row">Card</th><td class="wb-num">1,204</td></tr></tbody>
+ *     </table>
+ *   </div>
+ *
+ * Name a table above it, not in its first header cell. One kind of value per column. The header is a
+ * straight band with a rule under it, in plain case. A table that comes sorted shows that column's
+ * arrow from the start (aria-sort in the markup). Numbers are right-aligned and tabular.
+ */
+
+.wb-table-title {
+	margin: 0 0 .45rem;
+	color: var(--wb-text);
+	font-size: .86rem;
+	font-weight: 700;
+}
+
+/* Wide tables scroll inside their tile on a phone; the page never scrolls sideways. */
+.wb-table-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.wb-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: .86rem;
+}
+
+.wb-table thead th {
+	padding: .45rem .8rem .45rem .55rem;
+	border-bottom: 1px solid var(--wb-border);
+	background: var(--wb-table-head);
+	color: var(--wb-muted);
+	font-size: .76rem;
+	font-weight: 600;
+	text-align: left;
+	vertical-align: bottom;
+	white-space: nowrap;
+}
+
+.wb-table td,
+.wb-table tbody th {
+	padding: .5rem .8rem .5rem .55rem;
+	border-bottom: 1px solid color-mix(in srgb, var(--wb-border) 55%, transparent);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.wb-table tbody th {
+	font-weight: 600;
+}
+
+.wb-table tbody tr:last-child > * {
+	border-bottom: 0;
+}
+
+.wb-table tbody tr:hover > * {
+	background: color-mix(in srgb, var(--wb-text) 4%, transparent);
+}
+
+.wb-table .wb-num,
+.wb-table td.wb-num,
+.wb-table th.wb-num {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.wb-table th.wb-num .wb-sort {
+	flex-direction: row-reverse;
+}
+
+.wb-table td.wb-muted {
+	color: var(--wb-muted);
+}
+
+/* A selected row (a checkbox column, a picked item). */
+.wb-table tbody tr[aria-selected="true"] > * {
+	background: color-mix(in srgb, var(--wb-accent) 13%, transparent);
+}
+
+/* A standalone table on a page: framed, its header row stays under the sticky head while the page
+   scrolls. Clip, not hidden: hidden made the table a scroll box of its own, which kept the header
+   row from staying at the top of the window. */
+.wb-table-frame {
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+	overflow: clip;
+}
+
+.wb-table--sticky thead th {
+	position: sticky;
+	top: var(--wb-stuck);
+	z-index: 2;
+}
+
+/* Sort buttons, added by js/sortable-table.js: the header's words, then two quiet arrows; the arrow
+   of the order in use takes the accent. */
+.wb-sort {
+	display: inline-flex;
+	align-items: center;
+	gap: .3rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
+	cursor: pointer;
+}
+
+.wb-sort:hover {
+	color: var(--wb-text);
+}
+
+.wb-sort-icon {
+	flex: none;
+	width: 7px;
+	height: 10px;
+	fill: currentColor;
+}
+
+.wb-sort-icon path {
+	opacity: .3;
+}
+
+th[aria-sort="ascending"] .wb-sort-up,
+th[aria-sort="descending"] .wb-sort-down {
+	opacity: 1;
+	fill: var(--wb-accent);
+}
+
+/* Key and value rows: a fact per line, the name muted and the value in monospace. */
+.wb-facts {
+	display: grid;
+	grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+	margin: 0;
+	font-size: .86rem;
+}
+
+.wb-facts > dt,
+.wb-facts > dd {
+	margin: 0;
+	padding: .38rem 0;
+	border-bottom: 1px solid var(--wb-rule);
+}
+
+.wb-facts > dt {
+	padding-right: 1rem;
+	color: var(--wb-muted);
+}
+
+.wb-facts > dd {
+	min-width: 0;
+	font-family: var(--wb-font-mono);
+	font-size: .82rem;
+	overflow-wrap: anywhere;
+}
+
+.wb-facts > :nth-last-child(-n + 2) {
+	border-bottom: 0;
+}
+
+/* ---- components/content.css ---- */
+/*
+ * Content blocks: the verdict, numbers, disclosures, hints, code and URLs, and the explaining
+ * patterns (colour cards, numbered steps, a list of what a tool does not do).
+ */
+
+/* ---- Verdict: the state of the page's subject, across the top of a detail page ---- */
+
+.wb-verdict {
+	padding: 1rem 1.2rem;
+	border: 1px solid var(--wb-border);
+	border-left: 4px solid var(--wb-none);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+}
+
+.wb-verdict[data-status="ok"] { border-left-color: var(--wb-ok); }
+.wb-verdict[data-status="warn"] { border-left-color: var(--wb-warn); }
+.wb-verdict[data-status="fail"] { border-left-color: var(--wb-fail); }
+
+.wb-verdict__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .7rem;
+}
+
+.wb-verdict__row + .wb-verdict__row {
+	margin-top: .6rem;
+}
+
+.wb-verdict__kind {
+	min-width: 9rem;
+	color: var(--wb-muted);
+	font-size: .72rem;
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+
+.wb-verdict__reason {
+	flex: 1 1 20rem;
+	min-width: 0;
+	margin: 0;
+	font-size: 1.12rem;
+	font-weight: 600;
+}
+
+.wb-verdict__how {
+	margin: .75rem 0 0;
+	color: var(--wb-muted);
+	font-size: .86rem;
+}
+
+/* ---- Numbers ---- */
+
+/* Big numbers in a row of boxes: "52 opened the cashier". */
+.wb-numbers {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: .6rem;
+	max-width: 48rem;
+	margin: .85rem 0 .3rem;
+	padding: 0;
+	list-style: none;
+}
+
+.wb-number {
+	padding: .55rem .8rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-bg);
+}
+
+.wb-number b {
+	display: block;
+	font-size: 1.55rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.15;
+}
+
+.wb-number span {
+	color: var(--wb-muted);
+	font-size: .76rem;
+}
+
+/* KPI tiles: a name, a count against the whole, a bar, and what the count means. */
+.wb-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+	gap: .6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wb-kpi {
+	display: grid;
+	align-content: start;
+	gap: .35rem;
+	padding: .75rem .85rem .8rem;
+	border: 1px solid var(--wb-border);
+	border-top: 3px solid var(--wb-accent);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+}
+
+.wb-kpi[data-status="ok"] { border-top-color: var(--wb-ok); }
+.wb-kpi[data-status="warn"] { border-top-color: var(--wb-warn); }
+.wb-kpi[data-status="fail"] { border-top-color: var(--wb-fail); }
+
+.wb-kpi__name {
+	justify-self: start;
+	color: var(--wb-muted);
+	font-size: .72rem;
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+a.wb-kpi__name {
+	text-decoration: underline dotted;
+	text-decoration-color: var(--wb-muted);
+	text-underline-offset: .25em;
+}
+
+a.wb-kpi__name:hover {
+	color: var(--wb-accent);
+}
+
+.wb-kpi__value {
+	margin: 0;
+	color: var(--wb-muted);
+	font-size: .84rem;
+}
+
+.wb-kpi__value b {
+	margin-right: .15rem;
+	color: var(--wb-text);
+	font-size: 1.75rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+
+.wb-kpi__what {
+	margin: 0;
+	color: var(--wb-muted);
+	font-size: .8rem;
+	line-height: 1.4;
+}
+
+/* ---- Disclosure: a section that folds, with a drawn chevron ---- */
+
+.wb-disclosure {
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+}
+
+.wb-disclosure + .wb-disclosure {
+	margin-top: .5rem;
+}
+
+.wb-disclosure > summary {
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+	min-height: 2.75rem;
+	padding: .55rem 1rem;
+	border-radius: var(--wb-radius-md);
+	font-size: .9rem;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+	transition: background .14s var(--wb-ease);
+}
+
+.wb-disclosure > summary::-webkit-details-marker {
+	display: none;
+}
+
+.wb-disclosure > summary::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 12px;
+	background: var(--wb-muted);
+	-webkit-mask: var(--wb-chevron-right) center / 8px 12px no-repeat;
+	mask: var(--wb-chevron-right) center / 8px 12px no-repeat;
+	transition: rotate .15s var(--wb-ease);
+}
+
+.wb-disclosure[open] > summary::before {
+	rotate: 90deg;
+}
+
+.wb-disclosure > summary:hover {
+	background: var(--wb-panel-2);
+}
+
+.wb-disclosure > summary:focus-visible {
+	outline-offset: -2px;
+}
+
+/* What a closed section holds, at its end; hidden once it opens. */
+.wb-disclosure__summary {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--wb-muted);
+	font-size: .78rem;
+	font-weight: 400;
+	text-align: right;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wb-disclosure[open] .wb-disclosure__summary {
+	display: none;
+}
+
+.wb-disclosure__body {
+	padding: .2rem 1rem 1rem 2.2rem;
+}
+
+/* Folds open smoothly where the browser can animate to auto. */
+@supports (interpolate-size: allow-keywords) {
+	:root {
+		interpolate-size: allow-keywords;
+	}
+
+	.wb-disclosure::details-content {
+		height: 0;
+		overflow: clip;
+		transition: height var(--wb-slow) var(--wb-ease), content-visibility var(--wb-slow) allow-discrete;
+	}
+
+	.wb-disclosure[open]::details-content {
+		height: auto;
+	}
+}
+
+/* ---- Hint: the "i" next to a title, with the longer why, on hover and on focus ---- */
+
+.wb-info {
+	position: relative;
+	display: inline-flex;
+}
+
+.wb-info > button {
+	display: inline-grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 1px solid var(--wb-border);
+	border-radius: 50%;
+	background: transparent;
+	color: var(--wb-muted);
+	cursor: help;
+	transition: color .15s var(--wb-ease), border-color .15s var(--wb-ease);
+}
+
+.wb-info > button .wb-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.wb-info > button:hover,
+.wb-info > button:focus-visible {
+	border-color: var(--wb-accent);
+	color: var(--wb-accent);
+}
+
+.wb-info > [role="tooltip"] {
+	position: absolute;
+	z-index: 40;
+	top: calc(100% + .4rem);
+	left: 0;
+	display: none;
+	width: max-content;
+	max-width: min(28rem, 80vw);
+	padding: .65rem .8rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius);
+	background: var(--wb-panel);
+	box-shadow: var(--wb-shadow);
+	color: var(--wb-text);
+	font-size: .8rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	line-height: 1.5;
+	text-transform: none;
+}
+
+.wb-info > button[aria-expanded="true"] {
+	border-color: var(--wb-accent);
+	color: var(--wb-accent);
+}
+
+/* Opened by hover and keyboard focus here, and by a press through js/info.js (a phone has no hover). */
+.wb-info > button:hover + [role="tooltip"],
+.wb-info > button:focus-visible + [role="tooltip"],
+.wb-info > button[aria-expanded="true"] + [role="tooltip"],
+.wb-info > [role="tooltip"]:hover {
+	display: block;
+}
+
+.wb-tile:has(.wb-info > button:hover, .wb-info > button:focus-visible, .wb-info > button[aria-expanded="true"]) {
+	position: relative;
+	z-index: 3;
+}
+
+/* ---- Code, URLs and JSON in the colours of an editor ---- */
+
+.wb-code {
+	max-height: 22rem;
+	margin: 0;
+	padding: .6rem .75rem;
+	overflow: auto;
+	border-radius: var(--wb-radius-sm);
+	background: var(--wb-panel-2);
+	font-family: var(--wb-font-mono);
+	font-size: .8rem;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.wb-code .k { color: var(--wb-code-key); }
+.wb-code .s { color: var(--wb-code-string); }
+.wb-code .n { color: var(--wb-code-number); }
+.wb-code .w { color: var(--wb-code-keyword); }
+.wb-code .o { color: var(--wb-code-operator); }
+.wb-code .f { color: var(--wb-code-function); }
+.wb-code .p { color: var(--wb-muted); }
+
+/* A URL with its parts coloured: put <wbr> before "?" and each "&" so it wraps between parameters. */
+.wb-url .wb-url__base { color: var(--wb-text); }
+.wb-url .wb-url__sep { color: var(--wb-muted); }
+.wb-url .wb-url__key { color: var(--wb-code-key); }
+.wb-url .wb-url__value { color: var(--wb-code-string); }
+
+/* ---- Explaining patterns ---- */
+
+/* One card per colour, the colour on its top edge, what to do under a dashed rule. */
+.wb-legend {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+	gap: .6rem;
+}
+
+.wb-legend > * {
+	display: grid;
+	grid-row: span 3;
+	grid-template-rows: subgrid;
+	row-gap: .5rem;
+	padding: .75rem .8rem;
+	border: 1px solid var(--wb-border);
+	border-top: 3px solid var(--wb-none);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+	font-size: .84rem;
+	line-height: 1.45;
+}
+
+.wb-legend > [data-status="ok"] { border-top-color: var(--wb-ok); }
+.wb-legend > [data-status="warn"] { border-top-color: var(--wb-warn); }
+.wb-legend > [data-status="fail"] { border-top-color: var(--wb-fail); }
+
+.wb-legend__do {
+	padding-top: .5rem;
+	border-top: 1px dashed var(--wb-border);
+	color: var(--wb-muted);
+	font-size: .8rem;
+}
+
+/* Numbered steps joined by a line: what a flow goes through, in order. */
+.wb-steps-list {
+	counter-reset: wb-step;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wb-steps-list > li {
+	position: relative;
+	padding: 0 0 1rem 2.4rem;
+	counter-increment: wb-step;
+}
+
+.wb-steps-list > li::before {
+	content: counter(wb-step);
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 1.6rem;
+	height: 1.6rem;
+	border: 1px solid var(--wb-border);
+	border-radius: 50%;
+	background: var(--wb-panel);
+	font-size: .78rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.wb-steps-list > li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 1.7rem;
+	bottom: .1rem;
+	left: calc(.8rem - .5px);
+	border-left: 1px solid var(--wb-border);
+}
+
+.wb-steps-list > li > strong {
+	display: block;
+	margin-bottom: .15rem;
+}
+
+.wb-steps-list > li > p {
+	margin: 0;
+	color: var(--wb-muted);
+	font-size: .86rem;
+}
+
+/* What a tool does not do, each line with a red cross. */
+.wb-nots {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wb-nots > li {
+	position: relative;
+	padding: .2rem 0 .2rem 1.5rem;
+}
+
+.wb-nots > li::before {
+	content: "\2715";
+	position: absolute;
+	left: 0;
+	color: var(--wb-fail);
+	font-weight: 700;
+}
+
+/* A numbered mark, for callouts that point at the parts of an example. */
+.wb-callout {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	background: var(--wb-accent-solid);
+	color: var(--wb-on-accent);
+	font: 700 .7rem / 1 var(--wb-font);
+}
+
+/* A changelog: days as headings, one line per change, the change's number at its end. */
+.wb-changes {
+	margin: 0 0 1rem;
+	padding-left: 1.1rem;
+	font-size: .86rem;
+	line-height: 1.55;
+}
+
+.wb-changes li {
+	margin: .2rem 0;
+}
+
+.wb-changes li::marker {
+	color: var(--wb-muted);
+}
+
+/* ---- components/feedback.css ---- */
+/*
+ * Feedback: dialogs, toasts, notices, the failure panel, outcome lines and empty states.
+ * The outcome of an action shows where the action was.
+ */
+
+/* ---- Dialog: head (title, close), body, foot (reason on the left, actions on the right) ---- */
+
+html:has(dialog.wb-dialog[open]) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
+.wb-dialog {
+	width: min(32rem, calc(100vw - 2rem));
+	max-height: min(46rem, calc(100vh - 3rem));
+	padding: 0;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-xl);
+	background: var(--wb-panel);
+	color: var(--wb-text);
+	box-shadow: var(--wb-dialog-shadow);
+	overflow: hidden;
+}
+
+.wb-dialog[open] {
+	display: flex;
+	flex-direction: column;
+	animation: wb-rise .12s ease-out;
+}
+
+.wb-dialog::backdrop {
+	background: var(--wb-scrim);
+}
+
+.wb-dialog--wide {
+	width: min(64rem, calc(100vw - 3rem));
+}
+
+.wb-dialog > form {
+	display: contents;
+}
+
+.wb-dialog__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1rem 1.2rem .9rem;
+	border-bottom: 1px solid var(--wb-border);
+}
+
+.wb-dialog__head h2 {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.wb-dialog__head .wb-close {
+	margin: -.25rem -.45rem 0 0;
+}
+
+.wb-dialog__sub {
+	margin: .2rem 0 0;
+	color: var(--wb-muted);
+	font-size: .8rem;
+}
+
+.wb-dialog__body {
+	display: grid;
+	flex: 1;
+	align-content: start;
+	gap: .9rem;
+	min-height: 0;
+	padding: 1rem 1.2rem 1.1rem;
+	overflow-y: auto;
+}
+
+.wb-dialog__body > p {
+	margin: 0;
+	color: var(--wb-muted);
+	font-size: .86rem;
+	line-height: 1.55;
+}
+
+.wb-dialog__body fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .3rem .9rem;
+	margin: 0;
+	padding: .6rem .8rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius);
+}
+
+.wb-dialog__body legend {
+	padding: 0 .35rem;
+	color: var(--wb-muted);
+	font-size: .78rem;
+}
+
+/* A group the reason line points at is outlined in red: the reason says why, the border says where. */
+.wb-dialog__body fieldset[aria-invalid="true"] {
+	border-color: var(--wb-fail);
+}
+
+.wb-dialog__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: .5rem;
+	padding: .75rem 1.2rem;
+	border-top: 1px solid var(--wb-border);
+	background: var(--wb-panel-2);
+}
+
+.wb-dialog__reason {
+	margin: 0 auto 0 0;
+	color: var(--wb-fail);
+	font-size: .82rem;
+}
+
+/* A quiet status line in the foot, for what just happened ("3 setups deleted. Undo"). */
+.wb-dialog__note {
+	margin: 0 auto 0 0;
+	color: var(--wb-muted);
+	font-size: .82rem;
+}
+
+@keyframes wb-rise {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+/* ---- Toasts (js/toast.js) ---- */
+
+.wb-toasts {
+	position: fixed;
+	inset: auto 1rem 1rem auto;
+	width: auto;
+	max-width: min(28rem, calc(100vw - 2rem));
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	border: 0;
+	background: transparent;
+	color: var(--wb-text);
+}
+
+.wb-toasts:popover-open {
+	display: flex;
+	flex-direction: column;
+	gap: .5rem;
+}
+
+.wb-toast {
+	padding: .65rem .9rem;
+	border: 1px solid var(--wb-border);
+	border-left: 4px solid var(--wb-accent);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+	box-shadow: 0 10px 30px var(--wb-shadow-color);
+	font-size: .86rem;
+	overflow-wrap: anywhere;
+	animation: wb-rise .15s ease-out;
+}
+
+.wb-toast[data-kind="ok"] { border-left-color: var(--wb-ok); }
+.wb-toast[data-kind="warn"] { border-left-color: var(--wb-warn); }
+.wb-toast[data-kind="error"] { border-left-color: var(--wb-fail); }
+
+/* ---- Notices: a box in the flow of the page ---- */
+
+.wb-notice {
+	margin: 0 0 1rem;
+	padding: .8rem 1rem;
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius);
+	background: var(--wb-panel);
+	font-size: .9rem;
+}
+
+.wb-notice > :first-child { margin-top: 0; }
+.wb-notice > :last-child { margin-bottom: 0; }
+
+.wb-notice[data-kind="warn"] {
+	border-color: var(--wb-warn-border);
+	background: var(--wb-warn-bg);
+	color: var(--wb-warn);
+}
+
+.wb-notice[data-kind="fail"] {
+	border-color: var(--wb-fail);
+	background: var(--wb-fail-bg);
+	color: var(--wb-fail);
+}
+
+.wb-notice[data-kind="ok"] {
+	border-color: color-mix(in srgb, var(--wb-ok) 50%, var(--wb-border));
+	background: var(--wb-ok-bg);
+}
+
+.wb-notice a {
+	color: var(--wb-accent);
+}
+
+.wb-notice ul {
+	margin: .4rem 0 0;
+	padding-left: 1.1rem;
+}
+
+/* A quiet fact with a drawn "i": what to know, not what went wrong. */
+.wb-note {
+	position: relative;
+	margin: .5rem 0;
+	padding: .55rem .8rem .55rem 2.1rem;
+	border-left: 3px solid var(--wb-accent);
+	border-radius: var(--wb-radius);
+	background: var(--wb-panel-2);
+	color: var(--wb-muted);
+	font-size: .86rem;
+	line-height: 1.5;
+}
+
+.wb-note::before {
+	content: "i";
+	position: absolute;
+	top: .62rem;
+	left: .75rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.05rem;
+	height: 1.05rem;
+	border-radius: 50%;
+	background: var(--wb-accent-solid);
+	color: var(--wb-on-accent);
+	font-size: .7rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.wb-note[data-kind="warn"] {
+	border-left-color: var(--wb-fail);
+}
+
+.wb-note[data-kind="warn"]::before {
+	content: "!";
+	background: var(--wb-fail);
+	color: var(--wb-on-status);
+}
+
+/* What the last action did, under the head, as a line with a coloured edge. A script may turn it
+   into a toast; without one it stays. */
+.wb-outcome {
+	margin: 0 0 1rem;
+	padding: .6rem .9rem;
+	border: 1px solid var(--wb-border);
+	border-left: 4px solid var(--wb-ok);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel);
+	font-size: .86rem;
+}
+
+.wb-outcome[data-kind="warn"] { border-left-color: var(--wb-warn); }
+.wb-outcome[data-kind="fail"] { border-left-color: var(--wb-fail); }
+
+/* ---- Failure panel: what failed, at which step, the likely cause, the raw answer ---- */
+
+.wb-failure {
+	position: relative;
+	margin: 0 0 1rem;
+	padding: .8rem 1rem;
+	border: 1px solid var(--wb-fail);
+	border-radius: var(--wb-radius);
+	background: linear-gradient(var(--wb-fail-bg), var(--wb-fail-bg)), var(--wb-panel);
+}
+
+.wb-failure > strong {
+	display: block;
+	margin-bottom: .2rem;
+	padding-right: 2rem;
+	color: var(--wb-fail);
+}
+
+.wb-failure > .wb-close {
+	position: absolute;
+	top: .4rem;
+	right: .4rem;
+	width: 28px;
+	height: 28px;
+}
+
+.wb-failure__step {
+	margin: 0 0 .15rem;
+	color: var(--wb-muted);
+	font-size: .78rem;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.wb-failure__cause {
+	margin: .55rem 0 0;
+	font-size: .88rem;
+}
+
+.wb-failure__cause > span {
+	display: inline-block;
+	margin-right: .4rem;
+	padding: .05rem .4rem;
+	border-radius: var(--wb-radius-xs);
+	background: var(--wb-fail);
+	color: var(--wb-on-status);
+	font-size: .7rem;
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.wb-failure details {
+	margin-top: .6rem;
+}
+
+.wb-failure summary {
+	width: fit-content;
+	color: var(--wb-muted);
+	font-size: .82rem;
+	cursor: pointer;
+}
+
+.wb-failure pre {
+	max-height: 14rem;
+	margin: .4rem 0 0;
+	padding: .6rem .7rem;
+	overflow: auto;
+	border-radius: var(--wb-radius-sm);
+	background: var(--wb-panel);
+	font-size: .78rem;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+/* ---- Empty states: say what is empty and how to get something ---- */
+
+.wb-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: .6rem;
+	min-height: 14rem;
+	padding: 2rem 1rem;
+	color: var(--wb-muted);
+	text-align: center;
+}
+
+.wb-empty > strong {
+	color: var(--wb-text);
+	font-size: 1rem;
+}
+
+.wb-empty > p {
+	max-width: 44ch;
+	margin: 0;
+	font-size: .86rem;
+	line-height: 1.55;
+}
+
+.wb-empty--boxed {
+	min-height: 0;
+	border: 1px dashed var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	background: var(--wb-panel-2);
+}
+
+/* A status strip at the top of a card: a word that leads, then the detail. */
+.wb-strip {
+	padding: .6rem 1.2rem;
+	border-bottom: 1px solid var(--wb-border);
+	color: var(--wb-muted);
+	background: var(--wb-panel-2);
+	font-size: .85rem;
+	line-height: 1.5;
+}
+
+.wb-strip strong {
+	font-weight: 600;
+}
+
+.wb-strip[data-kind="ok"] {
+	background: var(--wb-ok-bg);
+	color: var(--wb-success-text);
+}
+
+.wb-strip[data-kind="warn"] {
+	border-bottom-color: var(--wb-warn-border);
+	background: var(--wb-warn-bg);
+	color: var(--wb-warn);
+}
+
+/* A busy spinner for a control that is saving. */
+.wb-spinner {
+	display: inline-block;
+	flex: none;
+	width: 14px;
+	height: 14px;
+	border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+	animation: wb-spin .7s linear infinite;
+}
+
+@keyframes wb-spin {
+	to {
+		rotate: 360deg;
+	}
+}
+
